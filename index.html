@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Audit & Rekap Selisih Crewstore | Es Teler Sultan - Exodrinks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              500: '#a855f7',
+              600: '#7e22ce',
+              700: '#6b21a8',
+              900: '#3b0764',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(126, 34, 206, 0.6); }
+  </style>
+</head>
+<body class="bg-purple-50/40 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-purple-600 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0 no-print">
+    <div class="flex items-center gap-3 bg-purple-950 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-purple-700/60 text-sm font-medium">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+      <span id="toast-message">Pesan notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-purple-100 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Logo SVG EXO drinks -->
+        <div class="px-3 py-1.5 rounded-2xl bg-white dark:bg-slate-100 border border-purple-200/80 shadow-sm shrink-0 flex items-center justify-center">
+          <svg class="h-11 w-auto" viewBox="0 0 210 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EXO drinks Logo">
+            <!-- Huruf E -->
+            <path d="M12 14H46V21H24V30H42V36H24V46H47V53H12V14Z" fill="#46115B"/>
+            <!-- Huruf X -->
+            <path d="M53 14H66L75 29L84 14H95L80 34L97 53H84L74 39L64 53H52L69 34L53 14Z" fill="#46115B"/>
+            <!-- Huruf O (setengah penuh kiri, setengah garis kanan) -->
+            <path d="M121 14C109.954 14 101 22.73 101 33.5C101 44.27 109.954 53 121 53V14Z" fill="#46115B"/>
+            <circle cx="121" cy="33.5" r="18.2" stroke="#46115B" stroke-width="2.6"/>
+            <!-- Teks drinks -->
+            <text x="11" y="83" fill="#46115B" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="33" letter-spacing="0.5">drinks</text>
+            <!-- Gelas & Tutup Dome dengan Sedotan -->
+            <g transform="translate(145, 4)">
+              <!-- Sedotan -->
+              <path d="M12 8L26 5L29 18" stroke="#46115B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Tutup Dome -->
+              <path d="M12 28C14 19 22 15 31 15C40 15 47 20 49 27L12 31" stroke="#46115B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Bibir Gelas -->
+              <rect x="9" y="34" width="44" height="6" rx="3" transform="rotate(9 9 34)" fill="#46115B"/>
+              <!-- Badan Gelas -->
+              <path d="M13 41L9 68C7.5 76 13 83 21 84.5L26 85.3C34 86.5 41 81 43 73L49 46" stroke="#46115B" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Isi Minuman Gelombang -->
+              <path d="M14 56C20 62 28 62 34 55C39 49 45 50 47 52L42 72C40.5 78 34.5 82 28 81L22 80C15.5 79 11.5 73 12.5 66.5L14 56Z" fill="#46115B"/>
+              <!-- Gelembung -->
+              <circle cx="20" cy="67" r="3" fill="#FFFFFF"/>
+              <circle cx="27" cy="72" r="1.8" fill="#FFFFFF"/>
+              <!-- Cipratan Kanan -->
+              <path d="M48 41C57 42 63 50 61 61C59 53 54 49 47 48Z" fill="#46115B"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              ES TELER SULTAN <span class="text-purple-700 dark:text-purple-400">• EXO DRINKS</span>
+            </h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800">
+              Audit & Rekap Selisih Kasir
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Pantau selisih transaksi crewstore, performa tiap outlet, dan akar penyebab kesalahan dengan mudah
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openSpreadsheetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Sync Spreadsheet
+        </button>
+        <button onclick="openOutletModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:hover:bg-purple-900 dark:text-purple-200 border border-purple-200/80 dark:border-purple-800 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          + Buat Outlet
+        </button>
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Tambah Selisih
+        </button>
+        <button onclick="exportFilteredCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-purple-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export CSV
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-purple-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition" title="Cetak Laporan">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- EXECUTIVE QUICK SUMMARY BANNER -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="rounded-3xl bg-gradient-to-br from-slate-950 via-purple-950 to-fuchsia-950 text-white p-5 sm:p-6 shadow-xl shadow-purple-950/15 border border-purple-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-purple-500/15 blur-2xl pointer-events-none"></div>
+      <div class="flex items-start gap-4 relative z-10">
+        <div class="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider bg-purple-500/30 text-purple-200 border border-purple-400/30 px-2.5 py-0.5 rounded-full">Kesimpulan Otomatis</span>
+            <span id="summary-period-label" class="text-xs text-purple-200/80 font-medium">Periode Januari – Desember 2026</span>
+          </div>
+          <p id="executive-headline" class="text-sm sm:text-base font-medium mt-2 leading-relaxed text-slate-100">
+            Memuat analisis ringkas operasional outlet...
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:flex sm:flex-nowrap items-stretch gap-2.5 shrink-0 no-print relative z-10">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl px-4 py-2.5 border border-white/15 min-w-[155px]">
+          <span class="block text-[10px] font-semibold uppercase tracking-wider text-purple-200">Outlet Paling Sering Selisih</span>
+          <span id="highlight-top-outlet" class="text-sm sm:text-base font-extrabold text-white mt-0.5 block">-</span>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl px-4 py-2.5 border border-white/15 min-w-[175px]">
+          <span class="block text-[10px] font-semibold uppercase tracking-wider text-purple-200">Penyebab Utama</span>
+          <span id="highlight-top-cat" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5 block">-</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Global Filter Bar -->
+  <section class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-purple-100 dark:border-slate-800 shadow-sm no-print mt-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <!-- Quick Filter Chips + Panduan Singkat -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-purple-100/70 dark:border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Filter Cepat:</span>
+          <button type="button" onclick="applyQuickPreset('ALL')" data-preset="ALL" class="quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-purple-700 text-white shadow-sm transition">
+            Semua Data
+          </button>
+          <button type="button" onclick="applyQuickPreset('MINUS')" data-preset="MINUS" class="quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:text-slate-300 transition">
+            Uang Kurang (-)
+          </button>
+          <button type="button" onclick="applyQuickPreset('PLUS')" data-preset="PLUS" class="quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 dark:bg-slate-800 dark:text-slate-300 transition">
+            Uang Lebih (+)
+          </button>
+          <button type="button" onclick="applyQuickPreset('BIG')" data-preset="BIG" class="quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 dark:bg-slate-800 dark:text-slate-300 transition">
+            Nominal Besar (≥ 50rb)
+          </button>
+          <button type="button" onclick="applyQuickPreset('VOID')" data-preset="VOID" class="quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-fuchsia-50 text-slate-700 hover:text-fuchsia-700 dark:bg-slate-800 dark:text-slate-300 transition">
+            Void Belum Approve
+          </button>
+        </div>
+        <div class="hidden xl:flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-600"></span><b>Plus (+):</b> Uang fisik/masuk lebih</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><b>Minus (-):</b> Uang fisik/setoran kurang</span>
+        </div>
+      </div>
+
+      <!-- Detailed Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+        <!-- Bulan -->
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Bulan</label>
+          <select id="filter-bulan" class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <option value="ALL">Semua Bulan (Jan - Des)</option>
+            <option value="JANUARI">Januari 2026</option>
+            <option value="FEBRUARI">Februari 2026</option>
+            <option value="MARET">Maret 2026</option>
+            <option value="APRIL">April 2026</option>
+            <option value="MEI">Mei 2026</option>
+            <option value="JUNI">Juni 2026</option>
+            <option value="JULI">Juli 2026</option>
+            <option value="AGUSTUS">Agustus 2026</option>
+            <option value="SEPTEMBER">September 2026</option>
+            <option value="OKTOBER">Oktober 2026</option>
+            <option value="NOVEMBER">November 2026</option>
+            <option value="DESEMBER">Desember 2026</option>
+          </select>
+        </div>
+
+        <!-- Filter Rentang Tanggal (Dari Tanggal - Sampai Dengan) -->
+        <div class="sm:col-span-2 lg:col-span-4">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rentang Tanggal (Mulai — Sampai)</label>
+            <button type="button" onclick="clearDateRange()" class="text-[10px] font-bold text-slate-400 hover:text-rose-500">Hapus Tgl</button>
+          </div>
+          <div class="grid grid-cols-11 gap-1.5 items-center">
+            <div class="col-span-5 relative">
+              <input type="date" id="filter-tgl-mulai" autocomplete="off" title="Dari Tanggal" class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+            <div class="col-span-1 text-center text-xs font-bold text-slate-400">s/d</div>
+            <div class="col-span-5 relative">
+              <input type="date" id="filter-tgl-akhir" autocomplete="off" title="Sampai Dengan Tanggal" class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-2.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Outlet + Quick Create -->
+        <div class="lg:col-span-2">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Outlet</label>
+            <button type="button" onclick="openOutletModal()" class="text-[10px] font-bold text-purple-700 dark:text-purple-400 hover:underline">+ Baru</button>
+          </div>
+          <select id="filter-outlet" class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <option value="ALL">Semua Outlet</option>
+          </select>
+        </div>
+
+        <!-- Metode -->
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Metode Bayar</label>
+          <select id="filter-metode" class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <option value="ALL">Semua Metode</option>
+          </select>
+        </div>
+
+        <!-- Search & Reset -->
+        <div class="lg:col-span-2 flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <input type="text" id="filter-search" placeholder="Cari crew / ket..." class="w-full rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 pl-8 pr-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <button onclick="resetFilters()" class="px-2.5 py-2 rounded-xl border border-purple-200/80 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0" title="Reset Semua Filter">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Tambahan: Kategori Penyebab -->
+      <div class="mt-2.5 pt-2.5 border-t border-purple-100/70 dark:border-slate-800/70 flex flex-col sm:flex-row sm:items-center gap-2">
+        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">Filter Kategori Kesalahan:</label>
+        <select id="filter-kategori" class="w-full sm:w-72 rounded-xl border border-purple-200/80 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600">
+          <option value="ALL">Semua Kategori Kesalahan</option>
+        </select>
+        <span id="active-date-range-badge" class="hidden text-[11px] font-semibold text-purple-800 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 px-2.5 py-1 rounded-full"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 4 KPI Cards dengan Bahasa Sehari-hari -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break">
+      <!-- Card 1: Total Kejadian -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Total Kejadian</span>
+          <span class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-xs">#</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <h2 id="kpi-total-cases" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</h2>
+          <span class="text-xs text-slate-500">transaksi selisih</span>
+        </div>
+        <p id="kpi-cases-sub" class="mt-2 text-xs text-slate-500 dark:text-slate-400">0 Lebih (+) • 0 Kurang (-)</p>
+      </div>
+
+      <!-- Card 2: Selisih Bersih (Net) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Selisih Bersih (Netto)</span>
+          <span id="kpi-net-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600">Minus</span>
+        </div>
+        <div class="mt-3">
+          <h2 id="kpi-net-amount" class="text-2xl sm:text-3xl font-extrabold text-rose-600">Rp 0</h2>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Gabungan total uang lebih & kurang</p>
+      </div>
+
+      <!-- Card 3: Total Perputaran Selisih (Absolut) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">3. Total Nilai Kesalahan</span>
+          <span class="w-8 h-8 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-700 dark:text-fuchsia-300 flex items-center justify-center font-bold text-xs">∑</span>
+        </div>
+        <div class="mt-3">
+          <h2 id="kpi-abs-amount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Rp 0</h2>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Total nominal selisih (diabaikan +/-)</p>
+      </div>
+
+      <!-- Card 4: Perbandingan Uang Lebih vs Kurang -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4. Lebih (+) vs Kurang (-)</span>
+          <span class="text-[11px] font-semibold text-slate-400">Rasio</span>
+        </div>
+        <div class="mt-2.5 space-y-1 text-xs font-bold">
+          <div class="flex justify-between text-purple-700 dark:text-purple-400">
+            <span>Lebih (+):</span>
+            <span id="kpi-plus-amount">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-rose-600 dark:text-rose-400">
+            <span>Kurang (-):</span>
+            <span id="kpi-minus-amount">Rp 0</span>
+          </div>
+        </div>
+        <div class="mt-2.5 w-full h-2 bg-rose-200 dark:bg-rose-950 rounded-full overflow-hidden flex">
+          <div id="kpi-ratio-bar" class="bg-purple-600 h-full transition-all duration-500" style="width: 50%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-purple-100 dark:border-slate-800 shadow-sm no-print">
+      <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white shadow-sm transition">
+        📊 Ringkasan & Grafik
+      </button>
+      <button onclick="switchTab('crew')" id="tab-btn-crew" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition">
+        👥 Ranking Crewstore
+      </button>
+      <button onclick="switchTab('outlets')" id="tab-btn-outlets" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition">
+        🏪 Audit Outlet (<span id="outlet-count-badge">19</span>)
+      </button>
+      <button onclick="switchTab('logs')" id="tab-btn-logs" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition">
+        📋 Log Transaksi (<span id="log-count-badge">139</span>)
+      </button>
+      <button onclick="switchTab('master')" id="tab-btn-master" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition">
+        ⚙️ Kelola Outlet & Karyawan
+      </button>
+    </nav>
+
+    <!-- TAB 1: RINGKASAN & GRAFIK -->
+    <div id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: Tren Bulanan -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm print-break">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Tren Selisih Per Bulan</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan uang lebih (+), uang kurang (-), dan jumlah kasus tiap bulan</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-monthly"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Top 10 Outlet Bermasalah -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm print-break">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">10 Outlet dengan Frekuensi Selisih Tertinggi</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik nama outlet di tab Audit Outlet untuk inspeksi detail</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-outlets"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Kategori Kesalahan -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm print-break">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Akar Penyebab Kesalahan Kasir</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi jenis kesalahan operasional yang paling sering terjadi</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-categories"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Metode Pembayaran -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm print-break">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Sebaran Berdasarkan Channel Pembayaran</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Proporsi kasus pada Cash, QRIS, GoFood, GrabFood, dan ShopeeFood</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-methods"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: RANKING CREWSTORE -->
+    <div id="tab-crew" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Evaluasi & Ranking Kinerja Crewstore</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik baris nama crew untuk langsung melihat daftar transaksi selisihnya</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-purple-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-3">Rank</th>
+                <th class="py-3 px-3">Nama Crewstore</th>
+                <th class="py-3 px-3">Outlet</th>
+                <th class="py-3 px-3 text-center">Jumlah Kasus</th>
+                <th class="py-3 px-3 text-right">Selisih Bersih</th>
+                <th class="py-3 px-3 text-right">Total Nilai Kesalahan</th>
+                <th class="py-3 px-3 text-center">Status Audit</th>
+              </tr>
+            </thead>
+            <tbody id="crew-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: AUDIT OUTLET -->
+    <div id="tab-outlets" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-purple-100 dark:border-slate-800 shadow-sm">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Performa & Status Audit Per Outlet</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Klik kartu outlet mana saja untuk memfilter seluruh dashboard ke outlet tersebut</p>
+        </div>
+        <button onclick="openOutletModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          + Tambah Kode Outlet Baru
+        </button>
+      </div>
+      <div id="outlet-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- TAB 4: LOG TRANSAKSI -->
+    <div id="tab-logs" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Daftar Lengkap Kejadian Selisih</h3>
+            <p id="pagination-info" class="text-xs text-slate-500 dark:text-slate-400">Menampilkan 0 - 0 dari 0 data</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500">Baris:</label>
+            <select id="per-page-select" onchange="changePerPage(this.value)" class="rounded-lg border border-purple-200 dark:border-slate-700 bg-purple-50/40 dark:bg-slate-800 px-2 py-1 text-xs font-semibold">
+              <option value="15">15</option>
+              <option value="30">30</option>
+              <option value="50">50</option>
+              <option value="200">Semua</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-purple-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-3 cursor-pointer hover:text-purple-700" onclick="sortLogs('id')">No ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-purple-700" onclick="sortLogs('tgl')">Tanggal ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-purple-700" onclick="sortLogs('outlet')">Outlet ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-purple-700" onclick="sortLogs('crewstore')">Crewstore ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-purple-700 text-right" onclick="sortLogs('selisih')">Selisih ↕</th>
+                <th class="py-3 px-3">Kategori & Keterangan</th>
+                <th class="py-3 px-3">Metode</th>
+              </tr>
+            </thead>
+            <tbody id="logs-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="mt-4 flex items-center justify-between border-t border-purple-100 dark:border-slate-800 pt-4 no-print">
+          <button id="prev-page-btn" onclick="changePage(-1)" class="px-3 py-1.5 rounded-xl border border-purple-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 hover:bg-purple-50 dark:hover:bg-slate-800">
+            ← Sebelumnya
+          </button>
+          <span id="page-indicator" class="text-xs font-bold text-slate-600 dark:text-slate-300">Halaman 1</span>
+          <button id="next-page-btn" onclick="changePage(1)" class="px-3 py-1.5 rounded-xl border border-purple-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 hover:bg-purple-50 dark:hover:bg-slate-800">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: KELOLA MASTER OUTLET & KARYAWAN -->
+    <div id="tab-master" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Tabel Manajemen Outlet -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Daftar & Edit Outlet</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tambah outlet baru atau ubah kode/nama outlet yang sudah ada</p>
+          </div>
+
+          <!-- Form Tambah Outlet Langsung di Tabel -->
+          <form onsubmit="handleInlineAddOutlet(event)" class="flex gap-2">
+            <input type="text" id="inline-new-outlet" required maxlength="12" placeholder="Kode outlet baru (cth: BDG)" class="flex-1 rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm shrink-0 transition">
+              + Tambah
+            </button>
+          </form>
+
+          <div class="overflow-x-auto max-h-[460px] overflow-y-auto border border-purple-100 dark:border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 bg-purple-50/70 dark:bg-slate-800 z-10">
+                <tr class="border-b border-purple-100 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3">No</th>
+                  <th class="py-2.5 px-3">Kode / Nama Outlet</th>
+                  <th class="py-2.5 px-3 text-center">Kasus</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="master-outlet-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Manajemen Karyawan (Crewstore) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-100 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Daftar & Edit Nama Karyawan (Crewstore)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ubah penulisan nama karyawan untuk menyatukan rekap secara otomatis</p>
+            </div>
+            <div class="relative w-full sm:w-56">
+              <input type="text" id="master-crew-search" oninput="renderMasterTables()" placeholder="Cari nama karyawan..." class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[505px] overflow-y-auto border border-purple-100 dark:border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 bg-purple-50/70 dark:bg-slate-800 z-10">
+                <tr class="border-b border-purple-100 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3">No</th>
+                  <th class="py-2.5 px-3">Nama Karyawan</th>
+                  <th class="py-2.5 px-3">Outlet</th>
+                  <th class="py-2.5 px-3 text-center">Kasus</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="master-crew-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL 1: TAMBAH OUTLET BARU -->
+  <div id="modal-outlet" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-purple-100 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-slate-800">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Buat / Tambah Outlet Baru</h3>
+        <button onclick="closeOutletModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form onsubmit="handleAddOutlet(event)" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kode Outlet (Singkatan 2-5 Huruf)</label>
+          <input type="text" id="new-outlet-code" required maxlength="10" placeholder="Contoh: RNT / BDG / DPS" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-purple-600" />
+          <p class="text-[11px] text-slate-400 mt-1">Kode outlet akan otomatis tersimpan dan muncul di filter serta form input.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeOutletModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm">Simpan Outlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TAMBAH DATA SELISIH BARU -->
+  <div id="modal-add" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-purple-100 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-slate-800">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Catat Kejadian Selisih Baru</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form onsubmit="handleAddRecord(event)" class="mt-4 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Bulan</label>
+            <select id="add-bulan" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="JANUARI">JANUARI</option>
+              <option value="FEBRUARI">FEBRUARI</option>
+              <option value="MARET">MARET</option>
+              <option value="APRIL">APRIL</option>
+              <option value="MEI">MEI</option>
+              <option value="JUNI">JUNI</option>
+              <option value="JULI">JULI</option>
+              <option value="AGUSTUS">AGUSTUS</option>
+              <option value="SEPTEMBER">SEPTEMBER</option>
+              <option value="OKTOBER">OKTOBER</option>
+              <option value="NOVEMBER" selected>NOVEMBER</option>
+              <option value="DESEMBER">DESEMBER</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Tanggal</label>
+            <input type="text" id="add-tgl" required placeholder="25 NOVEMBER 2026" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Outlet (Pilih / Ketik Baru)</label>
+            <input type="text" id="add-outlet" list="outlet-datalist" required placeholder="Contoh: GLC" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm uppercase font-bold" />
+            <datalist id="outlet-datalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Nominal Selisih (Rp)</label>
+            <input type="number" id="add-selisih" required placeholder="-15000 atau 20000" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Nama Crewstore</label>
+          <input type="text" id="add-crew" required placeholder="Nama lengkap kasir / crew" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Metode Pembayaran</label>
+            <select id="add-metode" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="CASH">CASH</option>
+              <option value="QRIS">QRIS</option>
+              <option value="CASH & QRIS">CASH & QRIS</option>
+              <option value="GOFOOD">GOFOOD</option>
+              <option value="GRABFOOD">GRABFOOD</option>
+              <option value="SHOPEEFOOD">SHOPEEFOOD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Kategori Kesalahan</label>
+            <select id="add-kategori" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Tidak / Kurang Input">Tidak / Kurang Input</option>
+              <option value="Lebih / Double Input">Lebih / Double Input</option>
+              <option value="Salah Metode Pembayaran">Salah Metode Pembayaran</option>
+              <option value="Selisih Uang Fisik / Modal">Selisih Uang Fisik / Modal</option>
+              <option value="Salah Input Item / Ukuran">Salah Input Item / Ukuran</option>
+              <option value="Void Belum Approve">Void Belum Approve</option>
+              <option value="Salah Input DP / Pelunasan">Salah Input DP / Pelunasan</option>
+              <option value="Lainnya / No Reason">Lainnya / No Reason</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Keterangan Detail</label>
+          <textarea id="add-ket" rows="2" required placeholder="Contoh: Crewstore tidak input 2 Ori Kecil" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DETAIL CATATAN AUDIT TRANSAKSI -->
+  <div id="modal-detail" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-[28px] max-w-lg w-full p-6 sm:p-7 border border-purple-100 dark:border-slate-800 shadow-2xl transform transition-all">
+      <!-- Header Modal -->
+      <div class="flex items-center justify-between pb-4 border-b border-purple-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span id="detail-record-badge" class="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 text-xs font-extrabold">
+            Record #1
+          </span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Detail Catatan Audit Transaksi
+          </h3>
+        </div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-purple-50 dark:hover:bg-slate-800 transition text-base font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Body Modal -->
+      <div class="mt-5 space-y-3.5">
+        <!-- Box 1: Tanggal & Periode + Nominal Selisih -->
+        <div class="rounded-2xl border border-purple-100 dark:border-slate-800 bg-purple-50/40 dark:bg-slate-800/40 p-4 flex items-start justify-between gap-4">
+          <div>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Tanggal & Periode</span>
+            <p id="detail-tgl" class="text-base font-extrabold text-slate-900 dark:text-white mt-1">24 JULI 2026</p>
+            <p id="detail-minggu" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">20 JULI 2026 - 26 JULI 2026</p>
+          </div>
+          <div class="text-right">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Nominal Selisih</span>
+            <p id="detail-selisih" class="text-xl sm:text-2xl font-extrabold text-purple-700 dark:text-purple-400 mt-0.5">+Rp 20.000</p>
+            <p id="detail-selisih-desc" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Kurang Input / Lebih Uang</p>
+          </div>
+        </div>
+
+        <!-- Box 2: Outlet & Metode Pembayaran -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-purple-100 dark:border-slate-800 p-3.5">
+            <span class="block text-xs font-medium text-slate-400">Outlet</span>
+            <p id="detail-outlet" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">IMB</p>
+          </div>
+          <div class="rounded-2xl border border-purple-100 dark:border-slate-800 p-3.5">
+            <span class="block text-xs font-medium text-slate-400">Metode Pembayaran</span>
+            <p id="detail-metode" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">QRIS</p>
+          </div>
+        </div>
+
+        <!-- Box 3: Nama Crewstore -->
+        <div class="rounded-2xl border border-purple-100 dark:border-slate-800 p-3.5">
+          <span class="block text-xs font-medium text-slate-400">Nama Crewstore</span>
+          <p id="detail-crew" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Ni Made Ana Apsari</p>
+        </div>
+
+        <!-- Box 4: Kategori Kesalahan -->
+        <div class="rounded-2xl border border-purple-100 dark:border-slate-800 p-3.5">
+          <span class="block text-xs font-medium text-slate-400">Kategori Kesalahan</span>
+          <p id="detail-kategori" class="text-base font-extrabold text-purple-700 dark:text-purple-400 mt-0.5">Tidak / Kurang Input</p>
+        </div>
+
+        <!-- Box 5: Kronologi / Keterangan Audit -->
+        <div class="rounded-2xl border border-amber-300/90 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/30 p-4">
+          <span class="block text-xs font-extrabold text-amber-800 dark:text-amber-300">Kronologi / Keterangan Audit:</span>
+          <p id="detail-keterangan" class="text-sm font-medium text-slate-800 dark:text-slate-100 mt-1.5 leading-relaxed">
+            Crewstore tidak input 1 Durian Besar
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="detail-filter-crew-btn" type="button" class="px-4 py-2.5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-800 dark:bg-purple-950 dark:hover:bg-purple-900 dark:text-purple-300 text-xs sm:text-sm font-extrabold transition">
+            Filter Crew Ini
+          </button>
+          <button id="detail-edit-btn" type="button" class="px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950 dark:hover:bg-amber-900 dark:text-amber-300 text-xs sm:text-sm font-extrabold transition">
+            ✏️ Edit Data
+          </button>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="px-6 py-2.5 rounded-2xl bg-purple-950 hover:bg-purple-900 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: EDIT DATA KESALAHAN / SELISIH -->
+  <div id="modal-edit-record" onclick="if(event.target === this) closeEditRecordModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-purple-100 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span id="edit-record-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-extrabold">Edit #1</span>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Edit Data Kesalahan Kasir</h3>
+        </div>
+        <button onclick="closeEditRecordModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form onsubmit="handleUpdateRecord(event)" class="mt-4 space-y-3.5">
+        <input type="hidden" id="edit-rec-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Bulan</label>
+            <select id="edit-rec-bulan" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="JANUARI">JANUARI</option>
+              <option value="FEBRUARI">FEBRUARI</option>
+              <option value="MARET">MARET</option>
+              <option value="APRIL">APRIL</option>
+              <option value="MEI">MEI</option>
+              <option value="JUNI">JUNI</option>
+              <option value="JULI">JULI</option>
+              <option value="AGUSTUS">AGUSTUS</option>
+              <option value="SEPTEMBER">SEPTEMBER</option>
+              <option value="OKTOBER">OKTOBER</option>
+              <option value="NOVEMBER">NOVEMBER</option>
+              <option value="DESEMBER">DESEMBER</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Tanggal</label>
+            <input type="text" id="edit-rec-tgl" required placeholder="25 NOVEMBER 2026" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Periode Mingguan</label>
+          <input type="text" id="edit-rec-minggu" placeholder="Contoh: 16 - 22 NOVEMBER 2026" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm uppercase" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Outlet</label>
+            <input type="text" id="edit-rec-outlet" list="outlet-datalist" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm uppercase font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Nominal Selisih (Rp)</label>
+            <input type="number" id="edit-rec-selisih" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Nama Crewstore</label>
+          <input type="text" id="edit-rec-crew" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Metode Pembayaran</label>
+            <select id="edit-rec-metode" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="CASH">CASH</option>
+              <option value="QRIS">QRIS</option>
+              <option value="CASH & QRIS">CASH & QRIS</option>
+              <option value="GOFOOD">GOFOOD</option>
+              <option value="GRABFOOD">GRABFOOD</option>
+              <option value="SHOPEEFOOD">SHOPEEFOOD</option>
+              <option value="GOFOOD & GRABFOOD">GOFOOD & GRABFOOD</option>
+              <option value="GOFOOD & SHOPEEFOOD">GOFOOD & SHOPEEFOOD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Kategori Kesalahan</label>
+            <select id="edit-rec-kategori" class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Tidak / Kurang Input">Tidak / Kurang Input</option>
+              <option value="Lebih / Double Input">Lebih / Double Input</option>
+              <option value="Salah Metode Pembayaran">Salah Metode Pembayaran</option>
+              <option value="Selisih Uang Fisik / Modal">Selisih Uang Fisik / Modal</option>
+              <option value="Salah Input Item / Ukuran">Salah Input Item / Ukuran</option>
+              <option value="Void Belum Approve">Void Belum Approve</option>
+              <option value="Salah Input DP / Pelunasan">Salah Input DP / Pelunasan</option>
+              <option value="Lainnya / No Reason">Lainnya / No Reason</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Kronologi / Keterangan Detail</label>
+          <textarea id="edit-rec-ket" rows="2" required class="w-full rounded-xl border border-purple-200 dark:border-slate-700 bg-purple-50/30 dark:bg-slate-800 px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-purple-100 dark:border-slate-800">
+          <button type="button" onclick="handleDeleteRecord()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300 text-xs font-bold transition">
+            Hapus Data
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeEditRecordModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-sm">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SYNC / IMPORT & EXPORT SPREADSHEET -->
+  <div id="modal-spreadsheet" onclick="if(event.target === this) closeSpreadsheetModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 border border-purple-100 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">Excel / CSV</span>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Sinkronisasi Data Spreadsheet</h3>
+        </div>
+        <button onclick="closeSpreadsheetModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Unggah file <b>Excel (.xlsx / .xls)</b> atau <b>CSV</b> (mendukung format multi-sheet bulanan seperti <i>REKAP SELISIH CREWSTORE.xlsx</i> maupun tabel standar) untuk memperbarui seluruh dashboard secara otomatis.
+        </p>
+
+        <!-- Mode Import -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl border border-purple-200 dark:border-slate-700 bg-purple-50/40 dark:bg-slate-800/60 cursor-pointer">
+            <input type="radio" name="sync-mode" value="REPLACE" checked class="mt-0.5 accent-purple-700" />
+            <div>
+              <span class="block text-xs font-extrabold text-slate-900 dark:text-white">Ganti Semua Data (Sinkron Penuh)</span>
+              <span class="block text-[11px] text-slate-500">Isi dashboard mengikuti isi file spreadsheet terbaru</span>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl border border-purple-200 dark:border-slate-700 bg-purple-50/40 dark:bg-slate-800/60 cursor-pointer">
+            <input type="radio" name="sync-mode" value="APPEND" class="mt-0.5 accent-purple-700" />
+            <div>
+              <span class="block text-xs font-extrabold text-slate-900 dark:text-white">Tambahkan ke Data Lama</span>
+              <span class="block text-[11px] text-slate-500">Gabungkan baris baru dari spreadsheet ke data saat ini</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Dropzone Upload -->
+        <div id="spreadsheet-dropzone" onclick="document.getElementById('spreadsheet-file-input').click()" class="border-2 border-dashed border-purple-300 dark:border-purple-800 hover:border-purple-600 bg-purple-50/30 dark:bg-slate-800/40 rounded-2xl p-6 text-center cursor-pointer transition">
+          <input type="file" id="spreadsheet-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleSpreadsheetFile(event)" />
+          <div class="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center mx-auto mb-2.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <p class="text-sm font-bold text-slate-800 dark:text-white">Klik untuk memilih file Excel (.xlsx) atau CSV</p>
+          <p class="text-xs text-slate-500 mt-1">Atau seret & lepas (drag & drop) file spreadsheet Anda ke kotak ini</p>
+        </div>
+
+        <!-- Download Template / Backup Excel -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <span class="block text-xs font-extrabold text-slate-800 dark:text-white">Butuh File Excel Terstruktur untuk Diedit?</span>
+            <span class="block text-[11px] text-slate-500">Unduh seluruh data saat ini dalam format .xlsx (per sheet bulan)</span>
+          </div>
+          <button type="button" onclick="downloadExcelWorkbook()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-purple-50 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold shrink-0 shadow-sm transition">
+            ⬇ Unduh Excel (.xlsx)
+          </button>
+        </div>
+
+        <!-- Reset ke Data Bawaan -->
+        <div class="flex items-center justify-between pt-2 border-t border-purple-100 dark:border-slate-800">
+          <button type="button" onclick="resetToDefaultData()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Kembalikan ke Data Update (CSV Terbaru)
+          </button>
+          <button type="button" onclick="closeSpreadsheetModal()" class="px-5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 dark:bg-slate-800 text-white text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded Dataset & Application Logic -->
+  <script>
+    const INITIAL_RECORDS = [
+      {"id": 1, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "22 JULI 2026", "outlet": "TW", "crewstore": "Karenita Marta Sofia", "selisih": 10000, "keterangan": "Crewstore kurang input 1 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 2, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "22 JULI 2026", "outlet": "PMG", "crewstore": "Salsabila R Z", "selisih": 10000, "keterangan": "Transaksi 1 Ori Kecil pending karena wifi mati sudah konfirmasi IT", "metode": "CASH", "kategori": "Lainnya / No Reason"},
+      {"id": 3, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "23 JULI 2026", "outlet": "WTG", "crewstore": "Evan Putra Bali Ngara", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 4, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "24 JULI 2026", "outlet": "IMB", "crewstore": "Ni Made Ana Apsari", "selisih": 20000, "keterangan": "Crewstore tidak input 1 Durian Besar", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 5, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "24 JULI 2026", "outlet": "SST", "crewstore": "Fahira", "selisih": -15000, "keterangan": "Crewstore salah input harusnya 3 Ori Kecil diinput 3 Ori Besar", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 6, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "25 JULI 2026", "outlet": "GRJ", "crewstore": "Ratna Dinda Febiola", "selisih": -5000, "keterangan": "Crewstore tidak mengecek saat customer kurang bayar", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 7, "bulan": "JULI", "minggu": "20 JULI 2026 - 26 JULI 2026", "tgl": "26 JULI 2026", "outlet": "AYN", "crewstore": "Rafly Ferdiansyah Saputra", "selisih": 15000, "keterangan": "Crewstore tidak input Qris 1 Ori Besar", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 8, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "28 JULI 2026", "outlet": "TPR", "crewstore": "Aissyah Salshyabilla Putri", "selisih": 30000, "keterangan": "Crewstore tidak input 3 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 9, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "28 JULI 2026", "outlet": "TPR", "crewstore": "Aissyah Salshyabilla Putri", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 10, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "28 JULI 2026", "outlet": "TRI", "crewstore": "Dea Nur Fikriya", "selisih": -10000, "keterangan": "Uang omset terselip di uang modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 11, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "28 JULI 2026", "outlet": "DLG", "crewstore": "Lalu Alfian Ansori", "selisih": -75000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput Cash", "metode": "CASH", "kategori": "Salah Metode Pembayaran"},
+      {"id": 12, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "28 JULI 2026", "outlet": "KPN", "crewstore": "Nadia Safira Zalyanti", "selisih": 5000, "keterangan": "Crewstore salah input harusnya 1 Ori Besar terinput 1 Ori Kecil", "metode": "QRIS", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 13, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "29 JULI 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": 5000, "keterangan": "Crewstore salah input harusnya 1 Durian Kecil terinput 1 Ori kecil", "metode": "GOFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 14, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "31 JULI 2026", "outlet": "WTG", "crewstore": "Okta", "selisih": -10000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput Cash", "metode": "CASH", "kategori": "Salah Metode Pembayaran"},
+      {"id": 15, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "31 JULI 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": -55000, "keterangan": "Crewstore tidak input 1 Durian Kecil 2 Durian Besar", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 16, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "1 AGUSTUS 2026", "outlet": "DLG", "crewstore": "Darius Arvin Devandi", "selisih": 10000, "keterangan": "Crewstore salah input harusnya 2 Durian besar di input 2 Durian kecil", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 17, "bulan": "JULI", "minggu": "27 JULI 2026 - 2 AGUSTUS 2026", "tgl": "2 AGUSTUS 2026", "outlet": "TPR", "crewstore": "Aissyah Salshyabilla Putri", "selisih": 80000, "keterangan": "Crewstore tidak input 8 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 18, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "3 AGUSTUS 2026", "outlet": "ATS", "crewstore": "Putri Bunga", "selisih": -20000, "keterangan": "Crewstore lebih input 2 Ori Kecil", "metode": "QRIS", "kategori": "Lebih / Double Input"},
+      {"id": 19, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "3 AGUSTUS 2026", "outlet": "SST", "crewstore": "Nurdinda", "selisih": 30000, "keterangan": "Crewstore tidak input sales 2 Ori Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 20, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "3 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": 15000, "keterangan": "Crewstore kurang input sales 1 Ori Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 21, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "5 AGUSTUS 2026", "outlet": "PMG", "crewstore": "Leo Bintang Wicaksana", "selisih": 10000, "keterangan": "Crewstore lupa input 1 ori kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 22, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "5 AGUSTUS 2026", "outlet": "NKB", "crewstore": "Putri Wulan", "selisih": -10000, "keterangan": "Uang omset terselip di uang modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 23, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "8 AGUSTUS 2026", "outlet": "ATS", "crewstore": "Taufik Hidayat", "selisih": 75000, "keterangan": "Crewstore salah input metode pembayaran harus nya Cash terinput Qris", "metode": "CASH", "kategori": "Salah Metode Pembayaran"},
+      {"id": 24, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "8 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Citra Amelia", "selisih": -10000, "keterangan": "Crewstore lebih input 1 Ori Kecil di exocore", "metode": "QRIS", "kategori": "Lebih / Double Input"},
+      {"id": 25, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "9 AGUSTUS 2026", "outlet": "TW", "crewstore": "Cahyani", "selisih": 70000, "keterangan": "Crewstore salah input harusnya Goofood diinput Grabfood", "metode": "GOFOOD", "kategori": "Salah Metode Pembayaran"},
+      {"id": 26, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "9 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 35000, "keterangan": "Crewstore tidak input 1 Durian Kecil dan 1 Durian Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 27, "bulan": "AGUSTUS", "minggu": "3 AGUSTUS 2026 - 9 AGUSTUS 2026", "tgl": "9 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 28, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "10 AGUSTUS 2026", "outlet": "SST", "crewstore": "Erika Fajriatul", "selisih": -15000, "keterangan": "Crewstore lebih input 1 Ori Besar", "metode": "GOFOOD", "kategori": "Lebih / Double Input"},
+      {"id": 29, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "10 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Citra Amelia", "selisih": 30000, "keterangan": "Crewstore tidak input 2 Ori Besar", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 30, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "12 AGUSTUS 2026", "outlet": "SST", "crewstore": "Erika Fajriatul", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 31, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "12 AGUSTUS 2026", "outlet": "PMG", "crewstore": "Fani Amelia Syam", "selisih": 40000, "keterangan": "Crewstore tidak input 4 Ori Kecil", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 32, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "12 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": 25000, "keterangan": "Crewstore lupa input 1 ori kecil dan 1 durian kecil", "metode": "GRABFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 33, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "12 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": 50000, "keterangan": "Crewstore lupa input 2 durian besar dan 1 ori kecil", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 34, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "14 AGUSTUS 2026", "outlet": "TPR", "crewstore": "Aissyah Salshyabilla Putri", "selisih": -40000, "keterangan": "Crewstore menginput ulang Sales tgl 13 Ori Kecil 4", "metode": "SHOPEEFOOD", "kategori": "Lebih / Double Input"},
+      {"id": 35, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "14 AGUSTUS 2026", "outlet": "PMG", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 10000, "keterangan": "Crewstore tidak input 1 ori kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 36, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "16 AGUSTUS 2026", "outlet": "WTG", "crewstore": "Ni Made Ana Apsari", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 37, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "16 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 38, "bulan": "AGUSTUS", "minggu": "10 AGUSTUS 2026 - 16 AGUSTUS 2026", "tgl": "16 AGUSTUS 2026", "outlet": "GTS", "crewstore": "Taufik Hidayat", "selisih": -2500000, "keterangan": "Crewstore salah pelunasan, harusnya DP Big Order untuk tgl 17", "metode": "CASH", "kategori": "Salah Input DP / Pelunasan"},
+      {"id": 39, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "17 AGUSTUS 2026", "outlet": "TW", "crewstore": "Karenita Marta Sofia", "selisih": -20000, "keterangan": "Crewstore lebih input 2 Ori Kecil", "metode": "CASH", "kategori": "Lebih / Double Input"},
+      {"id": 40, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "17 AGUSTUS 2026", "outlet": "TW", "crewstore": "Karenita Marta Sofia", "selisih": -10000, "keterangan": "Crewstore lebih input 1 Ori Kecil", "metode": "QRIS", "kategori": "Lebih / Double Input"},
+      {"id": 41, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "17 AGUSTUS 2026", "outlet": "GAG", "crewstore": "Novriana Darmanik", "selisih": -20000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris Terinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 42, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "18 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": -30000, "keterangan": "Crewstore lebih input 3 Ori Kecil", "metode": "CASH", "kategori": "Lebih / Double Input"},
+      {"id": 43, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "20 AGUSTUS 2026", "outlet": "TPR", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 20000, "keterangan": "Crewstore tidak input 2 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 44, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "20 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 70000, "keterangan": "Crewstore tidak input 2 Ori Besar dan 2 Durian Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 45, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "21 AGUSTUS 2026", "outlet": "TRI", "crewstore": "Verdian Syah", "selisih": 10000, "keterangan": "Crewstore tidak input Ori Kecil 1", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 46, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "21 AGUSTUS 2026", "outlet": "GAG", "crewstore": "I Kadek Aditya", "selisih": -20000, "keterangan": "Crewstore Salah input metode pembayaran harusnya Qris Terinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 47, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "22 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 10000, "keterangan": "Crewstore tidak input Ori Kecil 1", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 48, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "AYN", "crewstore": "Putri Bunga", "selisih": -10000, "keterangan": "Uang omset yang terselip di modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 49, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "TRI", "crewstore": "Priska", "selisih": -10000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris diinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 50, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "TRI", "crewstore": "Priska", "selisih": 10000, "keterangan": "Crewstore tidak input Ori Kecil 1", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 51, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Andini Dwi Rahmawati", "selisih": -2000, "keterangan": "Crewstore lebih input 2 ori kecil", "metode": "CASH", "kategori": "Lebih / Double Input"},
+      {"id": 52, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": 10000, "keterangan": "Crewstore tidak input Ori Kecil 1", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 53, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 5000, "keterangan": "Orderan Jus Jambu Besar 1 kosong di ganti Jus Mangga Kecil 1", "metode": "GOFOOD", "kategori": "Lainnya / No Reason"},
+      {"id": 54, "bulan": "AGUSTUS", "minggu": "17 AGUSTUS 2026 - 23 AGUSTUS 2026", "tgl": "23 AGUSTUS 2026", "outlet": "SST", "crewstore": "Erika Fajriatul", "selisih": 10000, "keterangan": "Crewstore kurang input Ori Kecil 1", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 55, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "25 AGUSTUS 2026", "outlet": "DLG", "crewstore": "Qonita", "selisih": 50000, "keterangan": "Crewstore tidak input Ori Kecil 5", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 56, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "26 AGUSTUS 2026", "outlet": "TW", "crewstore": "Evan Putra Bali Ngara", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 57, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "27 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 30000, "keterangan": "Crewstore tidak input 3 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 58, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "28 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 30000, "keterangan": "Crewstore tidak input 3 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 59, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "29 AGUSTUS 2026", "outlet": "IMB", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 25000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris diinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 60, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "30 AGUSTUS 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": 5000, "keterangan": "Uang modal terselip di omset", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 61, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "30 AGUSTUS 2026", "outlet": "NKB", "crewstore": "Intan Ulan", "selisih": -5000, "keterangan": "Crewstore salah input harusnya 1 Ori Besar terinput 1 Durian Besar", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 62, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "30 AGUSTUS 2026", "outlet": "SST", "crewstore": "Evan Putra Bali Ngara", "selisih": 20000, "keterangan": "Crewstore salah input harusnya 2 Durian Besar terinput 2 Ori Kecil", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 63, "bulan": "AGUSTUS", "minggu": "24 AGUSTUS 2026 - 31 AGUSTUS 2026", "tgl": "31 AGUSTUS 2026", "outlet": "ATS", "crewstore": "Taufik Hidayat", "selisih": -10000, "keterangan": "Omset terselip di uang modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 64, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "1 SEPTEMBER 2026", "outlet": "SST", "crewstore": "Erika Fajriatul", "selisih": 15000, "keterangan": "Crewstore salah input metode pembayaran harusnya cash terinput qris", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 65, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "1 SEPTEMBER 2026", "outlet": "GAG", "crewstore": "Novriana Darmanik", "selisih": 5000, "keterangan": "Crewstore salah input penjualan alpukat besar di input alpukat kecil", "metode": "CASH & QRIS", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 66, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "2 SEPTEMBER 2026", "outlet": "WTG", "crewstore": "Ni Made Ana Apsari", "selisih": 30000, "keterangan": "Crewstore tidak input 1 Durian Kecil 1 Ori besar", "metode": "GRABFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 67, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "2 SEPTEMBER 2026", "outlet": "AYN", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": -15000, "keterangan": "Pending transaksi diinput ulang 1 Ori Besar", "metode": "QRIS", "kategori": "Lebih / Double Input"},
+      {"id": 68, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "3 SEPTEMBER 2026", "outlet": "AYN", "crewstore": "Yessy Novianti", "selisih": -25000, "keterangan": "Uang omset terselip di modal 20,000 dan 5,000 customer lebih bayar qris di ganti cash", "metode": "CASH & QRIS", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 69, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "3 SEPTEMBER 2026", "outlet": "AYN", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 40000, "keterangan": "Crewstore tidak input 4 Ori Kecil", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 70, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "5 SEPTEMBER 2026", "outlet": "AYN", "crewstore": "Gusti Ngurah Komang Ari Prawira", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 71, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "5 SEPTEMBER 2026", "outlet": "TRI", "crewstore": "Priska", "selisih": 35000, "keterangan": "Crewstore tidak input 1 Durian Besar & 1 Jambu Besar", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 72, "bulan": "SEPTEMBER", "minggu": "1 - 6 SEPTEMBER 2026", "tgl": "5 SEPTEMBER 2026", "outlet": "ATS", "crewstore": "Putu Sephia Aji Widiantari", "selisih": 15000, "keterangan": "Crewstore salah input metode pembayaran harusnya Gofood terinput Grabfood", "metode": "GRABFOOD", "kategori": "Salah Metode Pembayaran"},
+      {"id": 73, "bulan": "SEPTEMBER", "minggu": "7 - 13 SEPTEMBER 2026", "tgl": "7 SEPTEMBER 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": 40000, "keterangan": "Crewstore tidak input Durian Besar 2", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 74, "bulan": "SEPTEMBER", "minggu": "7 - 13 SEPTEMBER 2026", "tgl": "9 SEPTEMBER 2026", "outlet": "TPR", "crewstore": "Ratna Dinda Febiola", "selisih": 20000, "keterangan": "Crewstore salah input metode pembayaran harusnya cash terinput qris", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 75, "bulan": "SEPTEMBER", "minggu": "7 - 13 SEPTEMBER 2026", "tgl": "12 SEPTEMBER 2026", "outlet": "IMB", "crewstore": "Alya Dwi Anggaini", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 76, "bulan": "SEPTEMBER", "minggu": "14 - 20 SEPTEMBER 2026", "tgl": "14 SEPTEMBER 2026", "outlet": "IMB", "crewstore": "Anggung Savitri", "selisih": 20000, "keterangan": "Crewstore tidak input 1 Durian Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 77, "bulan": "SEPTEMBER", "minggu": "14 - 20 SEPTEMBER 2026", "tgl": "18 SEPTEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 30000, "keterangan": "Crewstore tidak input 3 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 78, "bulan": "SEPTEMBER", "minggu": "14 - 20 SEPTEMBER 2026", "tgl": "19 SEPTEMBER 2026", "outlet": "WTG", "crewstore": "Chintiya Dewi Hendrayani", "selisih": 15000, "keterangan": "Crewstore lupa input 1 Ori Besar", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 79, "bulan": "SEPTEMBER", "minggu": "21 - 27 SEPTEMBER 2026", "tgl": "22 SEPTEMBER 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": -10000, "keterangan": "Crewstore tidak cek saat custober kurang bayar", "metode": "QRIS", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 80, "bulan": "SEPTEMBER", "minggu": "21 - 27 SEPTEMBER 2026", "tgl": "27 SEPTEMBER 2026", "outlet": "WTG", "crewstore": "Chintiya Dewi Hendrayani", "selisih": 15000, "keterangan": "Crewstore salah input metode pembayaran harusnya Grabfood diinput Gofood", "metode": "GOFOOD & GRABFOOD", "kategori": "Salah Metode Pembayaran"},
+      {"id": 81, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "28 SEPTEMBER 2026", "outlet": "GLC", "crewstore": "Ladila Putri Latif", "selisih": 20000, "keterangan": "Crewstore tidak input 1 Durian Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 82, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "29 SEPTEMBER 2026", "outlet": "IMB", "crewstore": "Anggung Savitri", "selisih": 15000, "keterangan": "Crewstore salah input metode pembayaran harusnya Gofood  terinput Grabfood", "metode": "GOFOOD & GRABFOOD", "kategori": "Salah Metode Pembayaran"},
+      {"id": 83, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "30 SEPTEMBER 2026", "outlet": "AYN", "crewstore": "Laili Ramadhani", "selisih": 10000, "keterangan": "Crewstore salah memberi kembalian customer", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 84, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "01 OKTOBER 2026", "outlet": "GAG", "crewstore": "Novriana Darmanik", "selisih": 25000, "keterangan": "Crewstore tidak input 1 Jus Durian Besar dan 1 Ori Kecil", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 85, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "02 OKTOBER 2026", "outlet": "DLG", "crewstore": "Ghifara Hidayatul Maulida", "selisih": -5000, "keterangan": "Crewstore salah input, seharusnya 1 Capcin Kecil  ter-input 1 Capcin Besar", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 86, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "03 OKTOBER 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": -5000, "keterangan": "Crewstore salah input, seharusnya 2 ori besar ter-input 3 ori besar & seharusnya 2 jus alpukat kecil  ter-input 1 jus alpukat kecil", "metode": "GOFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 87, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "04 OKTOBER 2026", "outlet": "GLC", "crewstore": "Andini Dwi Rahmawati", "selisih": 10000, "keterangan": "Uang crewstore nombok karena salah hitung", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 88, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "04 OKTOBER 2026", "outlet": "PMG", "crewstore": "Fani Amelia Syam", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 89, "bulan": "OKTOBER", "minggu": "28 SEPTEMBER - 4 OKTOBER 2026", "tgl": "04 OKTOBER 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": -10000, "keterangan": "Crewstore salah input harusnya 1 Ori Kecil & 1 Durian Kecil terinput 1 Ori Besar & 1 Durian Besar", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 90, "bulan": "OKTOBER", "minggu": "5 - 11 OKTOBER 2026", "tgl": "6 OKTOBER 2026", "outlet": "TW", "crewstore": "Ni Made Ana Apsari", "selisih": -10000, "keterangan": "Crewstore tidak mengcek saat customer kurang bayar", "metode": "QRIS", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 91, "bulan": "OKTOBER", "minggu": "5 - 11 OKTOBER 2026", "tgl": "6 OKTOBER 2026", "outlet": "NKB", "crewstore": "Nadia Safira Zalyanti", "selisih": 10000, "keterangan": "Uang modal keselip omset", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 92, "bulan": "OKTOBER", "minggu": "12 - 18 OKTOBER 2026", "tgl": "13 OKTOBER 2026", "outlet": "TPR", "crewstore": "Ladila Putri", "selisih": -30000, "keterangan": "Crewstore salah memberikan kembalian", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 93, "bulan": "OKTOBER", "minggu": "12 - 18 OKTOBER 2026", "tgl": "17 OKTOBER 2026", "outlet": "IMB", "crewstore": "Rifaldo", "selisih": 15000, "keterangan": "Crewstore tidak input Durian kecil 1", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 94, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "22 OKTOBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 10000, "keterangan": "Crewstore salah hitung uang omset sehingga nombok", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 95, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "22 OKTOBER 2026", "outlet": "KPN", "crewstore": "Rifaldo", "selisih": -10000, "keterangan": "Uang omset terselip ke modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 96, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "22 OKTOBER 2026", "outlet": "TPR", "crewstore": "Ladila Putri", "selisih": -5000, "keterangan": "Crewstore salah input  1 es teler durian besar harusnya 1 jus durian besar", "metode": "SHOPEEFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 97, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "23 OKTOBER 2026", "outlet": "KPN", "crewstore": "Rifaldo", "selisih": 10000, "keterangan": "Uang ganti omset terselip ke modal kemarin", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 98, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "23 OKTOBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": 15000, "keterangan": "Crewstore salah input metode pembayaran harusnya shopeefood terinput gofood", "metode": "GOFOOD & SHOPEEFOOD", "kategori": "Salah Metode Pembayaran"},
+      {"id": 99, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "24 OKTOBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": -15000, "keterangan": "Crewstore Lebih input 1 Ori Besar", "metode": "CASH", "kategori": "Lebih / Double Input"},
+      {"id": 100, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "24 OKTOBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": -25000, "keterangan": "Crewstore Double input 1 Ori Kecil & 1 Durian Kecil, Transaksi sudah ter input cash diinput kembali ke Qris", "metode": "QRIS", "kategori": "Lebih / Double Input"},
+      {"id": 101, "bulan": "OKTOBER", "minggu": "19 - 25 OKTOBER 2026", "tgl": "25 OKTOBER 2026", "outlet": "ATS", "crewstore": "Taufik Hidayat", "selisih": 20000, "keterangan": "Crewstore tidak input 2 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 102, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "26 OKTOBER 2026", "outlet": "ATS", "crewstore": "Abdul Halim Al Ghani", "selisih": 11000, "keterangan": "Uang modal terselip di omset", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 103, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "28 OKTOBER 2026", "outlet": "TPR", "crewstore": "Dina Rahmawati", "selisih": -40000, "keterangan": "Crewstore salah input metode pembayaran harusnya Cash terinput Qris", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 104, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "28 OKTOBER 2026", "outlet": "PMG", "crewstore": "Febiola", "selisih": -39000, "keterangan": "No reasson diganti Crewstore", "metode": "CASH", "kategori": "Lainnya / No Reason"},
+      {"id": 105, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "28 OKTOBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": -10000, "keterangan": "Uang omset terselip ke modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 106, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "29 OKTOBER 2026", "outlet": "PMG", "crewstore": "Intan Tirta Dewi", "selisih": 30000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 107, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "29 OKTOBER 2026", "outlet": "ATS", "crewstore": "Abdul Halim Al Ghani", "selisih": 20000, "keterangan": "Crewstore tidak input 2 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 108, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "30 OKTOBER 2026", "outlet": "SST", "crewstore": "Berlian Winartika Sari", "selisih": -10000, "keterangan": "uang omset keselip modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 109, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "30 OKTOBER 2026", "outlet": "ATS", "crewstore": "Krista Kelvina Erysa", "selisih": -35000, "keterangan": "Transaksi sudah di void tetapi tidak di klik Void Approve", "metode": "CASH", "kategori": "Void Belum Approve"},
+      {"id": 110, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "1 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": -10000, "keterangan": "Transaksi sudah di void tetapi tidak di klik Void Aprrove", "metode": "QRIS", "kategori": "Void Belum Approve"},
+      {"id": 111, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "1 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 25000, "keterangan": "Crewstore tidak input 1 Jus Mangga Besar & 1 Jus Strawberry kecil", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 112, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "1 NOVEMBER 2026", "outlet": "GLC", "crewstore": "Nadia Safira Zalyanti", "selisih": -30000, "keterangan": "Transaksi sudah di void tetapi tidak di klik Void Aprrove", "metode": "GOFOOD", "kategori": "Void Belum Approve"},
+      {"id": 113, "bulan": "OKTOBER", "minggu": "26 OKTOBER- 1 NOVEMBER 2026", "tgl": "1 NOVEMBER 2026", "outlet": "SST", "crewstore": "Berlian Winartika Sari", "selisih": 120000, "keterangan": "Crewstore tidak input 12 Ori Kecil", "metode": "GRABFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 114, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "2 NOVEMBER 2026", "outlet": "PMG", "crewstore": "Etty Yunior Manduapessy", "selisih": 30000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 115, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "3 NOVEMBER 2026", "outlet": "IMB", "crewstore": "Intan Tirta Dewi", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Durian Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 116, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "4 NOVEMBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": 135000, "keterangan": "Crewstore lupa input 9 ori besar", "metode": "GRABFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 117, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "6 NOVEMBER 2026", "outlet": "KPN", "crewstore": "Citra Amelia", "selisih": -5000, "keterangan": "Customer kurang bayar di ganti crewstore", "metode": "QRIS", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 118, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "6 NOVEMBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": 10000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 119, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "7 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Dina Rahmawati", "selisih": -30000, "keterangan": "Transaksi sudah di void belum di klik Approved oleh crew", "metode": "CASH", "kategori": "Void Belum Approve"},
+      {"id": 120, "bulan": "NOVEMBER", "minggu": "2 - 8 NOVEMBER 2026", "tgl": "8 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Yeni Setiawati", "selisih": -50000, "keterangan": "Transaksi sudah di void belum di klik Approved oleh crew", "metode": "GOFOOD", "kategori": "Void Belum Approve"},
+      {"id": 121, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "9 NOVEMBER 2026", "outlet": "KBA", "crewstore": "Keyza Marissa", "selisih": 40000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 122, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "10 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Falensia Terejina Maak", "selisih": -10000, "keterangan": "No reasson diganti crewstore", "metode": "CASH", "kategori": "Lainnya / No Reason"},
+      {"id": 123, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "11 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Yessy Novianti", "selisih": 340000, "keterangan": "crewstore salah pelunasan DP harusnya TF di lunasi Cash", "metode": "CASH", "kategori": "Salah Input DP / Pelunasan"},
+      {"id": 124, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "12 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Elifinalia", "selisih": -50000, "keterangan": "Crewstore tidak cek saat Qris customer belum masuk", "metode": "QRIS", "kategori": "Lainnya / No Reason"},
+      {"id": 125, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "13 NOVEMBER 2026", "outlet": "KRB", "crewstore": "Clarisma Ayuning Dyah Sejati", "selisih": 30000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 126, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "14 NOVEMBER 2026", "outlet": "WTG", "crewstore": "Karenita Marta Sofia", "selisih": -15000, "keterangan": "Crewstore double input Jus Durian Besar", "metode": "GOFOOD", "kategori": "Lebih / Double Input"},
+      {"id": 127, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "14 NOVEMBER 2026", "outlet": "PMY", "crewstore": "Keyza Marissa", "selisih": 30000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 128, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "14 NOVEMBER 2026", "outlet": "WTG", "crewstore": "Chintiya Dewi Hendrayani", "selisih": 20000, "keterangan": "Omset tertinggal di cash drawer", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 129, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "14 NOVEMBER 2026", "outlet": "PMG", "crewstore": "Sofia Dawing", "selisih": 10000, "keterangan": "Omset tertinggal di cash drawer", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 130, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "14 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 10000, "keterangan": "Omset tertinggal di cash drawer", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 131, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "15 NOVEMBER 2026", "outlet": "TRI", "crewstore": "Dian Novita", "selisih": 10000, "keterangan": "Crewstore salah input harusnya 2 Durian kecil terinput 2 Ori Kecil", "metode": "GOFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 132, "bulan": "NOVEMBER", "minggu": "9 - 15 NOVEMBER 2026", "tgl": "15 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Yeni Setiawati", "selisih": 20000, "keterangan": "No reasson diganti crewstore", "metode": "CASH", "kategori": "Lainnya / No Reason"},
+      {"id": 133, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "16 NOVEMBER 2026", "outlet": "PMY", "crewstore": "Keyza Marissa Simatupang", "selisih": -15000, "keterangan": "Transaksi sudah di void belum klik Approve", "metode": "CASH", "kategori": "Void Belum Approve"},
+      {"id": 134, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "16 NOVEMBER 2026", "outlet": "GTS", "crewstore": "Amelia Rizki Anggraeni", "selisih": 5000, "keterangan": "Crewstore salah input harusnya Jus Blackbery besar terinput Jus Strawbery Kecil", "metode": "GOFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 135, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "18 NOVEMBER 2026", "outlet": "KPN", "crewstore": "Nadia Safira Zalyanti", "selisih": -10000, "keterangan": "Crewstore salah login outlet", "metode": "CASH", "kategori": "Lainnya / No Reason"},
+      {"id": 136, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "20 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 500000, "keterangan": "Crewstore salah pelunasan seharusny Qris Diinput TF", "metode": "QRIS", "kategori": "Salah Input DP / Pelunasan"},
+      {"id": 137, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "21 NOVEMBER 2026", "outlet": "TRI", "crewstore": "Dian Novita", "selisih": 10000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 138, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "21 NOVEMBER 2026", "outlet": "KBA", "crewstore": "Christian mazmur", "selisih": 20000, "keterangan": "Crewstore kurang input 1 Durian Besar", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 139, "bulan": "NOVEMBER", "minggu": "16 - 22 NOVEMBER 2026", "tgl": "22 NOVEMBER 2026", "outlet": "TRI", "crewstore": "Priska", "selisih": -5000, "keterangan": "Crewstore salah input penjualan harusnya Ori Kecil diinput Durian Kecil", "metode": "QRIS", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 140, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "24 NOVEMBER 2026", "outlet": "PMG", "crewstore": "Aldho Prayoga", "selisih": -10000, "keterangan": "Crewstore salah hitung uang omset akan di ganti", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 141, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "24 NOVEMBER 2026", "outlet": "GLC", "crewstore": "Ratna Dinda Febiola", "selisih": 25000, "keterangan": "Crewstore tidak input 1 Ori Kecil & 1 Ori Besar", "metode": "GOFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 142, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "25 NOVEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": -5000, "keterangan": "Crewstore salah input penjualan harusnya 1 Ori Besar diinput 1 Durian Besar", "metode": "GOFOOD", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 143, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "26 NOVEMBER 2026", "outlet": "TW", "crewstore": "Ni Made Ana Apsari", "selisih": 10000, "keterangan": "Crewstore tidak input 1 Ori Kecil", "metode": "QRIS", "kategori": "Tidak / Kurang Input"},
+      {"id": 144, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "27 NOVEMBER 2026", "outlet": "WTG", "crewstore": "Putri Wulan", "selisih": 5000, "keterangan": "Crewstore salah input penjualan harusnya 1 Durian Kecil terinput 1 Ori Kecil", "metode": "QRIS", "kategori": "Salah Input Item / Ukuran"},
+      {"id": 145, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "27 NOVEMBER 2026", "outlet": "AYN", "crewstore": "Yessy Novianti", "selisih": -10000, "keterangan": "Crewstore salah hitung uang omset di ganti crewstore", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 146, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "28 NOVEMBER 2026", "outlet": "NKB", "crewstore": "Intan Ulan", "selisih": -15000, "keterangan": "Crewstore double input 1 Ori Besar di Goofood", "metode": "GOFOOD", "kategori": "Lebih / Double Input"},
+      {"id": 147, "bulan": "NOVEMBER", "minggu": "23 - 29 NOVEMBER 2026", "tgl": "29 NOVEMBER 2026", "outlet": "IMB", "crewstore": "Popyliana Bozu Pati", "selisih": 20000, "keterangan": "Crewstore tidak input 2 Ori Kecil", "metode": "CASH", "kategori": "Tidak / Kurang Input"},
+      {"id": 148, "bulan": "DESEMBER", "minggu": "30 NOVEMBER - 6 DESEMBER 2026", "tgl": "30 NOVEMBER 2026", "outlet": "GLC", "crewstore": "Intan Tirta Dewi", "selisih": -15000, "keterangan": "Transaksi sudah di void belum di klik Approve oleh crew", "metode": "QRIS", "kategori": "Void Belum Approve"},
+      {"id": 149, "bulan": "DESEMBER", "minggu": "30 NOVEMBER - 6 DESEMBER 2026", "tgl": "1 DESEMBER 2026", "outlet": "SST", "crewstore": "Berlian Winartika Sari", "selisih": 30000, "keterangan": "Crewstore salah input metode pembayaran harusnya Qris terinput Cash", "metode": "CASH & QRIS", "kategori": "Salah Metode Pembayaran"},
+      {"id": 150, "bulan": "DESEMBER", "minggu": "30 NOVEMBER - 6 DESEMBER 2026", "tgl": "2 DESEMBER 2026", "outlet": "TPR", "crewstore": "Alya Dwi Anggaini", "selisih": 15000, "keterangan": "Crewstore tidak input 1 Ori Besar", "metode": "GRABFOOD", "kategori": "Tidak / Kurang Input"},
+      {"id": 151, "bulan": "DESEMBER", "minggu": "30 NOVEMBER - 6 DESEMBER 2026", "tgl": "3 DESEMBER 2026", "outlet": "ATS", "crewstore": "Taufik Hidayat", "selisih": -10000, "keterangan": "Uang omset terselip di uang modal", "metode": "CASH", "kategori": "Selisih Uang Fisik / Modal"},
+      {"id": 152, "bulan": "DESEMBER", "minggu": "30 NOVEMBER - 6 DESEMBER 2026", "tgl": "4 DESEMBER 2026", "outlet": "KPN", "crewstore": "Nadia Safira Zalyanti", "selisih": 20000, "keterangan": "Crewstore kurang input 1 Durian Besar", "metode": "SHOPEEFOOD", "kategori": "Tidak / Kurang Input"}
+    ];
+
+    const MONTH_ORDER = [
+      'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
+      'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
+    ];
+
+    const MONTH_MAP = {
+      'JANUARI': '01', 'JAN': '01',
+      'FEBRUARI': '02', 'FEB': '02',
+      'MARET': '03', 'MAR': '03',
+      'APRIL': '04', 'APR': '04',
+      'MEI': '05', 'MAY': '05',
+      'JUNI': '06', 'JUN': '06',
+      'JULI': '07', 'JUL': '07',
+      'AGUSTUS': '08', 'AGU': '08', 'AUG': '08',
+      'SEPTEMBER': '09', 'SEP': '09',
+      'OKTOBER': '10', 'OKT': '10', 'OCT': '10',
+      'NOVEMBER': '11', 'NOV': '11',
+      'DESEMBER': '12', 'DES': '12', 'DEC': '12'
+    };
+
+    const appState = {
+      data: [...INITIAL_RECORDS],
+      filteredData: [...INITIAL_RECORDS],
+      customOutlets: [],
+      filters: {
+        bulan: 'ALL',
+        tglMulai: '',
+        tglAkhir: '',
+        outlet: 'ALL',
+        metode: 'ALL',
+        kategori: 'ALL',
+        search: '',
+        preset: 'ALL'
+      },
+      sort: { field: 'id', asc: true },
+      pagination: { page: 1, perPage: 15 },
+      charts: {
+        monthly: null,
+        outlets: null,
+        categories: null,
+        methods: null
+      }
+    };
+
+    function formatRupiah(num, withSign = false) {
+      const val = Number(num) || 0;
+      const absFormatted = Math.abs(val).toLocaleString('id-ID');
+      if (withSign) {
+        if (val > 0) return `+Rp ${absFormatted}`;
+        if (val < 0) return `-Rp ${absFormatted}`;
+        return 'Rp 0';
+      }
+      return val < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const label = document.getElementById('toast-message');
+      if (!toast || !label) return;
+      label.textContent = msg;
+      icon.className = `w-2.5 h-2.5 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    function parseIndonesianDateToISO(tglStr) {
+      if (!tglStr) return '';
+      const clean = String(tglStr).trim().toUpperCase();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      const parts = clean.split(/[\s\-\/]+/);
+      if (parts.length >= 3) {
+        const day = parts[0].padStart(2, '0');
+        const mon = MONTH_MAP[parts[1]] || parts[1].padStart(2, '0');
+        const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+        if (/^\d{4}$/.test(year) && /^\d{2}$/.test(mon) && /^\d{2}$/.test(day)) {
+          return `${year}-${mon}-${day}`;
+        }
+      }
+      return '';
+    }
+
+    function autoCategorize(ket) {
+      const k = String(ket || '').toLowerCase();
+      if (k.includes('tidak input') || k.includes('kurang input') || k.includes('lupa input')) return 'Tidak / Kurang Input';
+      if (k.includes('lebih input') || k.includes('double input') || k.includes('input ulang')) return 'Lebih / Double Input';
+      if (k.includes('metode pembayaran') || k.includes('terinput cash') || k.includes('diinput cash') || k.includes('terinput qris') || k.includes('diinput qris') || k.includes('grabfood') || k.includes('gofood') || k.includes('shopeefood')) return 'Salah Metode Pembayaran';
+      if (k.includes('void')) return 'Void Belum Approve';
+      if (k.includes('terselip') || k.includes('keselip') || k.includes('tertinggal') || k.includes('nombok') || k.includes('kembalian') || k.includes('kurang bayar') || k.includes('salah hitung')) return 'Selisih Uang Fisik / Modal';
+      if (k.includes('pelunasan') || k.includes('dp')) return 'Salah Input DP / Pelunasan';
+      if (k.includes('salah input')) return 'Salah Input Item / Ukuran';
+      return 'Lainnya / No Reason';
+    }
+
+    // Load saved data from localStorage if available
+    function loadStoredState() {
+      try {
+        const savedRecords = localStorage.getItem('ets_selisih_records_v7');
+        if (savedRecords) {
+          const parsed = JSON.parse(savedRecords);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.data = parsed;
+          } else {
+            appState.data = [...INITIAL_RECORDS];
+          }
+        } else {
+          appState.data = [...INITIAL_RECORDS];
+          localStorage.setItem('ets_selisih_records_v7', JSON.stringify(appState.data));
+        }
+        const savedOutlets = localStorage.getItem('ets_custom_outlets_v1');
+        if (savedOutlets) {
+          const parsedO = JSON.parse(savedOutlets);
+          if (Array.isArray(parsedO)) appState.customOutlets = parsedO;
+        }
+      } catch (e) {
+        appState.data = [...INITIAL_RECORDS];
+      }
+    }
+
+    function saveStoredState() {
+      try {
+        localStorage.setItem('ets_selisih_records_v7', JSON.stringify(appState.data));
+        localStorage.setItem('ets_custom_outlets_v1', JSON.stringify(appState.customOutlets));
+      } catch (e) {}
+    }
+
+    function getAllOutlets() {
+      const set = new Set(appState.customOutlets.map(o => String(o).trim().toUpperCase()));
+      appState.data.forEach(r => {
+        if (r.outlet) set.add(String(r.outlet).trim().toUpperCase());
+      });
+      return Array.from(set).filter(Boolean).sort();
+    }
+
+    function populateFilterOptions() {
+      const outlets = getAllOutlets();
+      const outletSelect = document.getElementById('filter-outlet');
+      const datalist = document.getElementById('outlet-datalist');
+      const currentOutlet = appState.filters.outlet;
+
+      if (outletSelect) {
+        outletSelect.innerHTML = '<option value="ALL">Semua Outlet (' + outlets.length + ')</option>' +
+          outlets.map(o => `<option value="${o}">${o}</option>`).join('');
+        outletSelect.value = outlets.includes(currentOutlet) ? currentOutlet : 'ALL';
+      }
+      if (datalist) {
+        datalist.innerHTML = outlets.map(o => `<option value="${o}">`).join('');
+      }
+
+      const metodes = Array.from(new Set(appState.data.map(r => (r.metode || 'LAINNYA').trim().toUpperCase()))).sort();
+      const metodeSelect = document.getElementById('filter-metode');
+      if (metodeSelect) {
+        const curM = appState.filters.metode;
+        metodeSelect.innerHTML = '<option value="ALL">Semua Metode</option>' +
+          metodes.map(m => `<option value="${m}">${m}</option>`).join('');
+        metodeSelect.value = metodes.includes(curM) ? curM : 'ALL';
+      }
+
+      const kategoris = Array.from(new Set(appState.data.map(r => r.kategori || 'Lainnya / No Reason'))).sort();
+      const katSelect = document.getElementById('filter-kategori');
+      if (katSelect) {
+        const curK = appState.filters.kategori;
+        katSelect.innerHTML = '<option value="ALL">Semua Kategori Kesalahan</option>' +
+          kategoris.map(k => `<option value="${k}">${k}</option>`).join('');
+        katSelect.value = kategoris.includes(curK) ? curK : 'ALL';
+      }
+
+      const outletBadge = document.getElementById('outlet-count-badge');
+      if (outletBadge) outletBadge.textContent = outlets.length;
+    }
+
+    function applyQuickPreset(preset) {
+      appState.filters.preset = preset;
+      document.querySelectorAll('.quick-chip').forEach(btn => {
+        const isActive = btn.dataset.preset === preset;
+        if (isActive) {
+          btn.className = 'quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-purple-700 text-white shadow-sm transition';
+        } else {
+          btn.className = 'quick-chip px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 dark:bg-slate-800 dark:text-slate-300 transition';
+        }
+      });
+      appState.pagination.page = 1;
+      applyFiltersAndRender();
+    }
+
+    function clearDateRange() {
+      const m = document.getElementById('filter-tgl-mulai');
+      const a = document.getElementById('filter-tgl-akhir');
+      if (m) m.value = '';
+      if (a) a.value = '';
+      appState.filters.tglMulai = '';
+      appState.filters.tglAkhir = '';
+      appState.pagination.page = 1;
+      applyFiltersAndRender();
+    }
+
+    function resetFilters() {
+      appState.filters = {
+        bulan: 'ALL',
+        tglMulai: '',
+        tglAkhir: '',
+        outlet: 'ALL',
+        metode: 'ALL',
+        kategori: 'ALL',
+        search: '',
+        preset: 'ALL'
+      };
+      const elBulan = document.getElementById('filter-bulan');
+      const elMulai = document.getElementById('filter-tgl-mulai');
+      const elAkhir = document.getElementById('filter-tgl-akhir');
+      const elOutlet = document.getElementById('filter-outlet');
+      const elMetode = document.getElementById('filter-metode');
+      const elKat = document.getElementById('filter-kategori');
+      const elSearch = document.getElementById('filter-search');
+      if (elBulan) elBulan.value = 'ALL';
+      if (elMulai) elMulai.value = '';
+      if (elAkhir) elAkhir.value = '';
+      if (elOutlet) elOutlet.value = 'ALL';
+      if (elMetode) elMetode.value = 'ALL';
+      if (elKat) elKat.value = 'ALL';
+      if (elSearch) elSearch.value = '';
+      applyQuickPreset('ALL');
+    }
+
+    function applyFiltersAndRender() {
+      const f = appState.filters;
+      const searchLow = (f.search || '').trim().toLowerCase();
+
+      appState.filteredData = appState.data.filter(r => {
+        if (f.bulan !== 'ALL' && (r.bulan || '').toUpperCase() !== f.bulan) return false;
+        if (f.outlet !== 'ALL' && (r.outlet || '').toUpperCase() !== f.outlet) return false;
+        if (f.metode !== 'ALL' && (r.metode || '').toUpperCase() !== f.metode) return false;
+        if (f.kategori !== 'ALL' && (r.kategori || '') !== f.kategori) return false;
+
+        if (f.tglMulai || f.tglAkhir) {
+          const iso = parseIndonesianDateToISO(r.tgl);
+          if (!iso) return false;
+          if (f.tglMulai && iso < f.tglMulai) return false;
+          if (f.tglAkhir && iso > f.tglAkhir) return false;
+        }
+
+        if (f.preset === 'MINUS' && !(r.selisih < 0)) return false;
+        if (f.preset === 'PLUS' && !(r.selisih > 0)) return false;
+        if (f.preset === 'BIG' && !(Math.abs(r.selisih) >= 50000)) return false;
+        if (f.preset === 'VOID' && r.kategori !== 'Void Belum Approve') return false;
+
+        if (searchLow) {
+          const hay = `${r.crewstore} ${r.outlet} ${r.keterangan} ${r.kategori} ${r.tgl} ${r.metode}`.toLowerCase();
+          if (!hay.includes(searchLow)) return false;
+        }
+        return true;
+      });
+
+      const rangeBadge = document.getElementById('active-date-range-badge');
+      if (rangeBadge) {
+        if (f.tglMulai || f.tglAkhir) {
+          rangeBadge.textContent = `Rentang Aktif: ${f.tglMulai || 'Awal'} s/d ${f.tglAkhir || 'Akhir'}`;
+          rangeBadge.classList.remove('hidden');
+        } else {
+          rangeBadge.classList.add('hidden');
+        }
+      }
+
+      const logBadge = document.getElementById('log-count-badge');
+      if (logBadge) logBadge.textContent = appState.filteredData.length;
+
+      renderKPIsAndSummary();
+      renderCharts();
+      renderCrewTable();
+      renderOutletCards();
+      renderLogsTable();
+      renderMasterTables();
+    }
+
+    function renderKPIsAndSummary() {
+      const rows = appState.filteredData;
+      const totalCases = rows.length;
+      let plusSum = 0, minusSum = 0, absSum = 0, plusCount = 0, minusCount = 0;
+
+      const outletMap = {};
+      const catMap = {};
+
+      rows.forEach(r => {
+        const val = Number(r.selisih) || 0;
+        absSum += Math.abs(val);
+        if (val > 0) {
+          plusSum += val;
+          plusCount++;
+        } else if (val < 0) {
+          minusSum += val;
+          minusCount++;
+        }
+        const out = (r.outlet || 'UNKNOWN').toUpperCase();
+        outletMap[out] = (outletMap[out] || 0) + 1;
+
+        const cat = r.kategori || 'Lainnya / No Reason';
+        catMap[cat] = (catMap[cat] || 0) + 1;
+      });
+
+      const netSum = plusSum + minusSum;
+
+      document.getElementById('kpi-total-cases').textContent = totalCases.toLocaleString('id-ID');
+      document.getElementById('kpi-cases-sub').textContent = `${plusCount} Lebih (+) • ${minusCount} Kurang (-)`;
+
+      const netEl = document.getElementById('kpi-net-amount');
+      const netBadge = document.getElementById('kpi-net-badge');
+      netEl.textContent = formatRupiah(netSum, true);
+      if (netSum > 0) {
+        netEl.className = 'text-2xl sm:text-3xl font-extrabold text-purple-700 dark:text-purple-400';
+        netBadge.textContent = 'Surplus / Lebih';
+        netBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800';
+      } else if (netSum < 0) {
+        netEl.className = 'text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400';
+        netBadge.textContent = 'Minus / Kurang';
+        netBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600';
+      } else {
+        netEl.className = 'text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white';
+        netBadge.textContent = 'Seimbang';
+        netBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('kpi-abs-amount').textContent = formatRupiah(absSum);
+      document.getElementById('kpi-plus-amount').textContent = formatRupiah(plusSum, true);
+      document.getElementById('kpi-minus-amount').textContent = formatRupiah(minusSum, true);
+
+      const totalMag = plusSum + Math.abs(minusSum);
+      const plusPct = totalMag > 0 ? Math.round((plusSum / totalMag) * 100) : 50;
+      document.getElementById('kpi-ratio-bar').style.width = `${plusPct}%`;
+
+      // Update Executive Banner
+      const periodLabel = document.getElementById('summary-period-label');
+      if (periodLabel) {
+        if (appState.filters.tglMulai || appState.filters.tglAkhir) {
+          periodLabel.textContent = `Periode ${appState.filters.tglMulai || 'Awal'} s/d ${appState.filters.tglAkhir || 'Akhir'}`;
+        } else if (appState.filters.bulan !== 'ALL') {
+          periodLabel.textContent = `Periode Bulan ${appState.filters.bulan} 2026`;
+        } else {
+          periodLabel.textContent = 'Periode Januari – Desember 2026';
+        }
+      }
+
+      const topOutletEntry = Object.entries(outletMap).sort((a, b) => b[1] - a[1])[0];
+      const topCatEntry = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById('highlight-top-outlet').textContent = topOutletEntry
+        ? `${topOutletEntry[0]} (${topOutletEntry[1]} kasus)`
+        : '-';
+      document.getElementById('highlight-top-cat').textContent = topCatEntry
+        ? `${topCatEntry[0]} (${topCatEntry[1]}x)`
+        : '-';
+
+      const headline = document.getElementById('executive-headline');
+      if (totalCases === 0) {
+        headline.innerHTML = 'Tidak ditemukan data transaksi selisih pada filter yang dipilih. Silakan ubah atau reset filter di bawah.';
+      } else {
+        const statusText = netSum < 0
+          ? `mengalami selisih kurang bersih sebesar <b class="text-rose-300">${formatRupiah(netSum)}</b>`
+          : (netSum > 0
+            ? `mencatat selisih lebih bersih sebesar <b class="text-emerald-300">${formatRupiah(netSum, true)}</b>`
+            : `berada pada posisi selisih bersih <b class="text-white">Rp 0 (seimbang)</b>`);
+        headline.innerHTML = `Tercatat <b>${totalCases} kejadian selisih</b> dengan total nilai perputaran kesalahan <b>${formatRupiah(absSum)}</b>, dan secara keseluruhan ${statusText}. Fokus perbaikan utama berada pada outlet <b>${topOutletEntry ? topOutletEntry[0] : '-'}</b> dan kategori <b>${topCatEntry ? topCatEntry[0] : '-'}</b>.`;
+      }
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const rows = appState.filteredData;
+      const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.18)';
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+
+      // 1. Monthly Chart
+      const monthlyPlus = MONTH_ORDER.map(m => rows.filter(r => r.bulan === m && r.selisih > 0).reduce((s, r) => s + r.selisih, 0));
+      const monthlyMinus = MONTH_ORDER.map(m => rows.filter(r => r.bulan === m && r.selisih < 0).reduce((s, r) => s + Math.abs(r.selisih), 0));
+      const monthlyCases = MONTH_ORDER.map(m => rows.filter(r => r.bulan === m).length);
+
+      if (appState.charts.monthly) appState.charts.monthly.destroy();
+      const ctxM = document.getElementById('chart-monthly');
+      if (ctxM) {
+        appState.charts.monthly = new Chart(ctxM, {
+          type: 'bar',
+          data: {
+            labels: MONTH_ORDER.map(m => m.slice(0, 3)),
+            datasets: [
+              {
+                label: 'Uang Lebih (+)',
+                data: monthlyPlus,
+                backgroundColor: '#7e22ce',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Uang Kurang (-)',
+                data: monthlyMinus,
+                backgroundColor: '#f43f5e',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Jumlah Kasus',
+                data: monthlyCases,
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2.5,
+                tension: 0.35,
+                pointRadius: 3.5,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: textColor, font: { size: 11, weight: '600' } } } },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+              y: { position: 'left', ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
+              y1: { position: 'right', ticks: { color: '#f59e0b', font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Top 10 Outlets Chart
+      const outletStats = {};
+      rows.forEach(r => {
+        const o = r.outlet || 'UNKNOWN';
+        if (!outletStats[o]) outletStats[o] = { count: 0, abs: 0 };
+        outletStats[o].count++;
+        outletStats[o].abs += Math.abs(r.selisih);
+      });
+      const topOutlets = Object.entries(outletStats).sort((a, b) => b[1].count - a[1].count).slice(0, 10);
+
+      if (appState.charts.outlets) appState.charts.outlets.destroy();
+      const ctxO = document.getElementById('chart-outlets');
+      if (ctxO) {
+        appState.charts.outlets = new Chart(ctxO, {
+          type: 'bar',
+          data: {
+            labels: topOutlets.map(x => x[0]),
+            datasets: [{
+              label: 'Jumlah Kejadian Selisih',
+              data: topOutlets.map(x => x[1].count),
+              backgroundColor: '#9333ea',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor, stepSize: 1 }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor, font: { weight: '700' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 3. Categories Chart
+      const catCounts = {};
+      rows.forEach(r => {
+        const c = r.kategori || 'Lainnya / No Reason';
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      });
+      const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+
+      if (appState.charts.categories) appState.charts.categories.destroy();
+      const ctxC = document.getElementById('chart-categories');
+      if (ctxC) {
+        appState.charts.categories = new Chart(ctxC, {
+          type: 'doughnut',
+          data: {
+            labels: sortedCats.map(x => x[0]),
+            datasets: [{
+              data: sortedCats.map(x => x[1]),
+              backgroundColor: ['#7e22ce', '#ec4899', '#f59e0b', '#6366f1', '#10b981', '#f43f5e', '#8b5cf6', '#64748b'],
+              borderWidth: 2,
+              borderColor: isDark ? '#0f172a' : '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: textColor, font: { size: 11 }, boxWidth: 12 } }
+            }
+          }
+        });
+      }
+
+      // 4. Methods Chart
+      const methodCounts = {};
+      rows.forEach(r => {
+        const m = r.metode || 'LAINNYA';
+        methodCounts[m] = (methodCounts[m] || 0) + 1;
+      });
+      const sortedMethods = Object.entries(methodCounts).sort((a, b) => b[1] - a[1]);
+
+      if (appState.charts.methods) appState.charts.methods.destroy();
+      const ctxMet = document.getElementById('chart-methods');
+      if (ctxMet) {
+        appState.charts.methods = new Chart(ctxMet, {
+          type: 'polarArea',
+          data: {
+            labels: sortedMethods.map(x => x[0]),
+            datasets: [{
+              data: sortedMethods.map(x => x[1]),
+              backgroundColor: [
+                'rgba(126, 34, 206, 0.78)',
+                'rgba(236, 72, 153, 0.78)',
+                'rgba(16, 185, 129, 0.78)',
+                'rgba(245, 158, 11, 0.78)',
+                'rgba(59, 130, 246, 0.78)',
+                'rgba(139, 92, 246, 0.78)',
+                'rgba(244, 63, 94, 0.78)',
+                'rgba(100, 116, 139, 0.78)'
+              ]
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: textColor, font: { size: 11 }, boxWidth: 12 } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderCrewTable() {
+      const tbody = document.getElementById('crew-table-body');
+      if (!tbody) return;
+      const crewMap = {};
+      appState.filteredData.forEach(r => {
+        const name = (r.crewstore || 'Tanpa Nama').trim();
+        if (!crewMap[name]) {
+          crewMap[name] = { name, outlets: new Set(), count: 0, net: 0, abs: 0 };
+        }
+        crewMap[name].outlets.add(r.outlet);
+        crewMap[name].count++;
+        crewMap[name].net += Number(r.selisih) || 0;
+        crewMap[name].abs += Math.abs(Number(r.selisih) || 0);
+      });
+
+      const list = Object.values(crewMap).sort((a, b) => b.count - a.count || b.abs - a.abs);
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data crewstore untuk filter ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((c, idx) => {
+        const riskBadge = c.count >= 6 || c.abs >= 250000
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Prioritas Audit</span>'
+          : (c.count >= 3
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Perlu Pembinaan</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Terkendali</span>');
+
+        const netCls = c.net < 0 ? 'text-rose-600' : (c.net > 0 ? 'text-purple-700 dark:text-purple-400' : 'text-slate-600');
+        return `
+          <tr onclick="filterByCrew('${c.name.replace(/'/g, "\\'")}')" class="hover:bg-purple-50/70 dark:hover:bg-slate-800/70 cursor-pointer transition">
+            <td class="py-3 px-3 font-extrabold text-slate-500">#${idx + 1}</td>
+            <td class="py-3 px-3 font-bold text-slate-900 dark:text-white">${c.name}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${Array.from(c.outlets).join(', ')}</span></td>
+            <td class="py-3 px-3 text-center font-extrabold">${c.count}x</td>
+            <td class="py-3 px-3 text-right font-bold ${netCls}">${formatRupiah(c.net, true)}</td>
+            <td class="py-3 px-3 text-right font-extrabold text-slate-800 dark:text-slate-200">${formatRupiah(c.abs)}</td>
+            <td class="py-3 px-3 text-center">${riskBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderOutletCards() {
+      const grid = document.getElementById('outlet-cards-grid');
+      if (!grid) return;
+      const allOutlets = getAllOutlets();
+      const statsMap = {};
+      allOutlets.forEach(o => {
+        statsMap[o] = { outlet: o, count: 0, net: 0, abs: 0 };
+      });
+      appState.filteredData.forEach(r => {
+        const o = (r.outlet || '').toUpperCase();
+        if (!statsMap[o]) statsMap[o] = { outlet: o, count: 0, net: 0, abs: 0 };
+        statsMap[o].count++;
+        statsMap[o].net += Number(r.selisih) || 0;
+        statsMap[o].abs += Math.abs(Number(r.selisih) || 0);
+      });
+
+      const list = Object.values(statsMap).sort((a, b) => b.count - a.count || a.outlet.localeCompare(b.outlet));
+      grid.innerHTML = list.map(o => {
+        const isSelected = appState.filters.outlet === o.outlet;
+        const badgeCls = o.count >= 10
+          ? 'bg-rose-100 text-rose-700'
+          : (o.count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+        const netCls = o.net < 0 ? 'text-rose-600' : (o.net > 0 ? 'text-purple-700 dark:text-purple-400' : 'text-slate-700 dark:text-slate-300');
+        return `
+          <div onclick="selectOutletCard('${o.outlet}')" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isSelected ? 'border-purple-600 ring-2 ring-purple-500/30' : 'border-purple-100 dark:border-slate-800'} shadow-sm hover:shadow-md hover:border-purple-400 cursor-pointer transition">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 font-extrabold text-xs flex items-center justify-center">
+                  ${o.outlet}
+                </div>
+                <div>
+                  <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Outlet ${o.outlet}</h4>
+                  <p class="text-[11px] text-slate-400">Klik untuk audit outlet</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeCls}">${o.count} Kasus</span>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <div>
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Selisih Bersih</span>
+                <span class="font-extrabold ${netCls}">${formatRupiah(o.net, true)}</span>
+              </div>
+              <div class="text-right">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Total Kesalahan</span>
+                <span class="font-extrabold text-slate-800 dark:text-slate-200">${formatRupiah(o.abs)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogsTable() {
+      const tbody = document.getElementById('logs-table-body');
+      if (!tbody) return;
+
+      const sorted = [...appState.filteredData].sort((a, b) => {
+        const field = appState.sort.field;
+        const dir = appState.sort.asc ? 1 : -1;
+        if (field === 'selisih' || field === 'id') {
+          return ((Number(a[field]) || 0) - (Number(b[field]) || 0)) * dir;
+        }
+        return String(a[field] || '').localeCompare(String(b[field] || '')) * dir;
+      });
+
+      const total = sorted.length;
+      const perPage = appState.pagination.perPage;
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (appState.pagination.page > totalPages) appState.pagination.page = totalPages;
+
+      const startIdx = (appState.pagination.page - 1) * perPage;
+      const pageRows = sorted.slice(startIdx, startIdx + perPage);
+
+      const infoEl = document.getElementById('pagination-info');
+      if (infoEl) {
+        infoEl.textContent = total === 0
+          ? 'Menampilkan 0 data'
+          : `Menampilkan ${startIdx + 1} - ${Math.min(startIdx + perPage, total)} dari ${total} data`;
+      }
+      const pageInd = document.getElementById('page-indicator');
+      if (pageInd) pageInd.textContent = `Halaman ${appState.pagination.page} dari ${totalPages}`;
+
+      const prevBtn = document.getElementById('prev-page-btn');
+      const nextBtn = document.getElementById('next-page-btn');
+      if (prevBtn) prevBtn.disabled = appState.pagination.page <= 1;
+      if (nextBtn) nextBtn.disabled = appState.pagination.page >= totalPages;
+
+      if (pageRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada catatan transaksi selisih yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pageRows.map(r => {
+        const val = Number(r.selisih) || 0;
+        const valCls = val < 0 ? 'text-rose-600' : (val > 0 ? 'text-purple-700 dark:text-purple-400' : 'text-slate-600');
+        return `
+          <tr onclick="openDetailModal(${r.id})" class="hover:bg-purple-50/70 dark:hover:bg-slate-800/70 cursor-pointer transition">
+            <td class="py-3 px-3 font-bold text-slate-400">#${r.id}</td>
+            <td class="py-3 px-3 whitespace-nowrap font-semibold text-slate-700 dark:text-slate-300">${r.tgl}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-xs font-extrabold">${r.outlet}</span></td>
+            <td class="py-3 px-3 font-bold text-slate-900 dark:text-white">${r.crewstore}</td>
+            <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap ${valCls}">${formatRupiah(val, true)}</td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-0.5">${r.kategori}</span>
+              <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${r.keterangan}</p>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-500">${r.metode}</span>
+                <button type="button" onclick="event.stopPropagation(); openEditRecordModal(${r.id})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-bold">Edit</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMasterTables() {
+      const outletTbody = document.getElementById('master-outlet-tbody');
+      if (outletTbody) {
+        const outlets = getAllOutlets();
+        outletTbody.innerHTML = outlets.map((o, i) => {
+          const count = appState.data.filter(r => r.outlet === o).length;
+          return `
+            <tr class="hover:bg-purple-50/40 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 px-3 text-slate-400 font-bold">${i + 1}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">${o}</td>
+              <td class="py-2.5 px-3 text-center text-xs font-bold">${count}</td>
+              <td class="py-2.5 px-3 text-right space-x-1">
+                <button type="button" onclick="renameOutletPrompt('${o}')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-bold">Ubah</button>
+                ${count === 0 ? `<button type="button" onclick="deleteEmptyOutlet('${o}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const crewTbody = document.getElementById('master-crew-tbody');
+      if (crewTbody) {
+        const q = (document.getElementById('master-crew-search')?.value || '').trim().toLowerCase();
+        const map = {};
+        appState.data.forEach(r => {
+          const name = (r.crewstore || '').trim();
+          if (!name) return;
+          if (!map[name]) map[name] = { name, outlets: new Set(), count: 0 };
+          map[name].outlets.add(r.outlet);
+          map[name].count++;
+        });
+        const list = Object.values(map)
+          .filter(c => !q || c.name.toLowerCase().includes(q))
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        crewTbody.innerHTML = list.map((c, i) => `
+          <tr class="hover:bg-purple-50/40 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3 text-slate-400 font-bold">${i + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${c.name}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${Array.from(c.outlets).join(', ')}</td>
+            <td class="py-2.5 px-3 text-center text-xs font-bold">${c.count}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="renameCrewPrompt('${c.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-bold">Ubah Nama</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Navigation & Interactions
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-800 transition';
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white shadow-sm transition';
+      }
+      if (tabName === 'overview') renderCharts();
+    }
+
+    function filterByCrew(crewName) {
+      appState.filters.search = crewName;
+      const el = document.getElementById('filter-search');
+      if (el) el.value = crewName;
+      appState.pagination.page = 1;
+      applyFiltersAndRender();
+      switchTab('logs');
+      showToast(`Menampilkan log transaksi untuk ${crewName}`);
+    }
+
+    function selectOutletCard(outletCode) {
+      appState.filters.outlet = appState.filters.outlet === outletCode ? 'ALL' : outletCode;
+      const el = document.getElementById('filter-outlet');
+      if (el) el.value = appState.filters.outlet;
+      appState.pagination.page = 1;
+      applyFiltersAndRender();
+      if (appState.filters.outlet !== 'ALL') {
+        switchTab('logs');
+        showToast(`Filter aktif: Outlet ${outletCode}`);
+      }
+    }
+
+    function sortLogs(field) {
+      if (appState.sort.field === field) {
+        appState.sort.asc = !appState.sort.asc;
+      } else {
+        appState.sort.field = field;
+        appState.sort.asc = true;
+      }
+      renderLogsTable();
+    }
+
+    function changePerPage(val) {
+      appState.pagination.perPage = Number(val) || 15;
+      appState.pagination.page = 1;
+      renderLogsTable();
+    }
+
+    function changePage(delta) {
+      appState.pagination.page += delta;
+      renderLogsTable();
+    }
+
+    // Outlet Management
+    function openOutletModal() {
+      document.getElementById('new-outlet-code').value = '';
+      document.getElementById('modal-outlet').classList.remove('hidden');
+    }
+    function closeOutletModal() {
+      document.getElementById('modal-outlet').classList.add('hidden');
+    }
+    function addOutletCode(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) return false;
+      if (!getAllOutlets().includes(code)) {
+        appState.customOutlets.push(code);
+        saveStoredState();
+        populateFilterOptions();
+        renderOutletCards();
+        renderMasterTables();
+        showToast(`Outlet baru "${code}" berhasil ditambahkan`);
+        return true;
+      } else {
+        showToast(`Outlet "${code}" sudah terdaftar`, 'error');
+        return false;
+      }
+    }
+    function handleAddOutlet(e) {
+      e.preventDefault();
+      const val = document.getElementById('new-outlet-code').value;
+      if (addOutletCode(val)) closeOutletModal();
+    }
+    function handleInlineAddOutlet(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inline-new-outlet');
+      if (addOutletCode(inp.value)) inp.value = '';
+    }
+    function renameOutletPrompt(oldCode) {
+      const next = prompt(`Ubah kode outlet "${oldCode}" menjadi:`, oldCode);
+      if (!next) return;
+      const newCode = next.trim().toUpperCase();
+      if (!newCode || newCode === oldCode) return;
+      appState.data.forEach(r => { if (r.outlet === oldCode) r.outlet = newCode; });
+      appState.customOutlets = appState.customOutlets.map(o => o === oldCode ? newCode : o);
+      if (!appState.customOutlets.includes(newCode)) appState.customOutlets.push(newCode);
+      saveStoredState();
+      populateFilterOptions();
+      applyFiltersAndRender();
+      showToast(`Outlet ${oldCode} diubah menjadi ${newCode}`);
+    }
+    function deleteEmptyOutlet(code) {
+      appState.customOutlets = appState.customOutlets.filter(o => o !== code);
+      saveStoredState();
+      populateFilterOptions();
+      renderOutletCards();
+      renderMasterTables();
+      showToast(`Outlet ${code} dihapus`);
+    }
+    function renameCrewPrompt(oldName) {
+      const next = prompt(`Ubah nama karyawan "${oldName}" menjadi:`, oldName);
+      if (!next) return;
+      const newName = next.trim();
+      if (!newName || newName === oldName) return;
+      appState.data.forEach(r => { if (r.crewstore === oldName) r.crewstore = newName; });
+      saveStoredState();
+      applyFiltersAndRender();
+      showToast(`Nama karyawan diperbarui menjadi ${newName}`);
+    }
+
+    // Add / Detail / Edit Record Modals
+    function openAddModal() {
+      document.getElementById('modal-add').classList.remove('hidden');
+    }
+    function closeAddModal() {
+      document.getElementById('modal-add').classList.add('hidden');
+    }
+    function handleAddRecord(e) {
+      e.preventDefault();
+      const bulan = document.getElementById('add-bulan').value;
+      const tgl = document.getElementById('add-tgl').value.trim().toUpperCase();
+      const outlet = document.getElementById('add-outlet').value.trim().toUpperCase();
+      const selisih = Number(document.getElementById('add-selisih').value) || 0;
+      const crew = document.getElementById('add-crew').value.trim();
+      const metode = document.getElementById('add-metode').value;
+      const kategori = document.getElementById('add-kategori').value;
+      const ket = document.getElementById('add-ket').value.trim();
+
+      const maxId = appState.data.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
+      const newRec = {
+        id: maxId + 1,
+        bulan,
+        minggu: `PERIODE ${bulan} 2026`,
+        tgl,
+        outlet,
+        crewstore: crew,
+        selisih,
+        keterangan: ket,
+        metode,
+        kategori
+      };
+      appState.data.push(newRec);
+      if (!getAllOutlets().includes(outlet)) appState.customOutlets.push(outlet);
+      saveStoredState();
+      populateFilterOptions();
+      applyFiltersAndRender();
+      closeAddModal();
+      e.target.reset();
+      showToast(`Data selisih #${newRec.id} berhasil disimpan`);
+    }
+
+    function openDetailModal(id) {
+      const rec = appState.data.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById('detail-record-badge').textContent = `Record #${rec.id}`;
+      document.getElementById('detail-tgl').textContent = rec.tgl;
+      document.getElementById('detail-minggu').textContent = rec.minggu || `PERIODE ${rec.bulan} 2026`;
+
+      const val = Number(rec.selisih) || 0;
+      const selEl = document.getElementById('detail-selisih');
+      const descEl = document.getElementById('detail-selisih-desc');
+      selEl.textContent = formatRupiah(val, true);
+      if (val < 0) {
+        selEl.className = 'text-xl sm:text-2xl font-extrabold text-rose-600 mt-0.5';
+        descEl.textContent = 'Lebih Input / Kurang Setoran';
+      } else {
+        selEl.className = 'text-xl sm:text-2xl font-extrabold text-purple-700 dark:text-purple-400 mt-0.5';
+        descEl.textContent = 'Kurang Input / Lebih Uang';
+      }
+
+      document.getElementById('detail-outlet').textContent = rec.outlet;
+      document.getElementById('detail-metode').textContent = rec.metode;
+      document.getElementById('detail-crew').textContent = rec.crewstore;
+      document.getElementById('detail-kategori').textContent = rec.kategori;
+      document.getElementById('detail-keterangan').textContent = rec.keterangan;
+
+      document.getElementById('detail-filter-crew-btn').onclick = () => {
+        closeDetailModal();
+        filterByCrew(rec.crewstore);
+      };
+      document.getElementById('detail-edit-btn').onclick = () => {
+        closeDetailModal();
+        openEditRecordModal(rec.id);
+      };
+
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+    function closeDetailModal() {
+      document.getElementById('modal-detail').classList.add('hidden');
+    }
+
+    function openEditRecordModal(id) {
+      const rec = appState.data.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById('edit-record-badge').textContent = `Edit #${rec.id}`;
+      document.getElementById('edit-rec-id').value = rec.id;
+      document.getElementById('edit-rec-bulan').value = rec.bulan || 'NOVEMBER';
+      document.getElementById('edit-rec-tgl').value = rec.tgl || '';
+      document.getElementById('edit-rec-minggu').value = rec.minggu || '';
+      document.getElementById('edit-rec-outlet').value = rec.outlet || '';
+      document.getElementById('edit-rec-selisih').value = rec.selisih;
+      document.getElementById('edit-rec-crew').value = rec.crewstore || '';
+      document.getElementById('edit-rec-metode').value = rec.metode || 'CASH';
+      document.getElementById('edit-rec-kategori').value = rec.kategori || 'Tidak / Kurang Input';
+      document.getElementById('edit-rec-ket').value = rec.keterangan || '';
+      document.getElementById('modal-edit-record').classList.remove('hidden');
+    }
+    function closeEditRecordModal() {
+      document.getElementById('modal-edit-record').classList.add('hidden');
+    }
+    function handleUpdateRecord(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('edit-rec-id').value);
+      const idx = appState.data.findIndex(r => r.id === id);
+      if (idx === -1) return;
+
+      const outlet = document.getElementById('edit-rec-outlet').value.trim().toUpperCase();
+      appState.data[idx] = {
+        ...appState.data[idx],
+        bulan: document.getElementById('edit-rec-bulan').value,
+        tgl: document.getElementById('edit-rec-tgl').value.trim().toUpperCase(),
+        minggu: document.getElementById('edit-rec-minggu').value.trim().toUpperCase(),
+        outlet,
+        selisih: Number(document.getElementById('edit-rec-selisih').value) || 0,
+        crewstore: document.getElementById('edit-rec-crew').value.trim(),
+        metode: document.getElementById('edit-rec-metode').value,
+        kategori: document.getElementById('edit-rec-kategori').value,
+        keterangan: document.getElementById('edit-rec-ket').value.trim()
+      };
+      saveStoredState();
+      populateFilterOptions();
+      applyFiltersAndRender();
+      closeEditRecordModal();
+      showToast(`Record #${id} berhasil diperbarui`);
+    }
+    function handleDeleteRecord() {
+      const id = Number(document.getElementById('edit-rec-id').value);
+      appState.data = appState.data.filter(r => r.id !== id);
+      saveStoredState();
+      populateFilterOptions();
+      applyFiltersAndRender();
+      closeEditRecordModal();
+      showToast(`Record #${id} berhasil dihapus`);
+    }
+
+    // Spreadsheet & CSV Sync
+    function openSpreadsheetModal() {
+      document.getElementById('modal-spreadsheet').classList.remove('hidden');
+    }
+    function closeSpreadsheetModal() {
+      document.getElementById('modal-spreadsheet').classList.add('hidden');
+    }
+
+    function handleSpreadsheetFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || typeof XLSX === 'undefined') return;
+      const mode = document.querySelector('input[name="sync-mode"]:checked')?.value || 'REPLACE';
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const parsedRecords = [];
+          let nextId = mode === 'APPEND'
+            ? appState.data.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1
+            : 1;
+
+          wb.SheetNames.forEach(sheetName => {
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+            const defaultBulan = MONTH_ORDER.includes(sheetName.toUpperCase()) ? sheetName.toUpperCase() : 'NOVEMBER';
+            let currentWeek = `PERIODE ${defaultBulan} 2026`;
+            let lastTgl = '', lastOutlet = '', lastCrew = '';
+
+            rows.forEach(vals => {
+              if (!Array.isArray(vals) || vals.every(v => v === null || v === '')) return;
+              const c0 = vals[0] !== null ? String(vals[0]).trim() : '';
+              if (c0.toUpperCase().includes('REKAP SELISIH CREWSTORE')) return;
+              if (vals[1] === null && vals[2] === null && vals[3] === null && vals[4] === null && c0 !== '') {
+                currentWeek = c0;
+                return;
+              }
+              if (c0.toUpperCase() === 'NO') return;
+
+              const rawSelisih = vals[4];
+              if (rawSelisih === null && vals[1] === null && vals[2] === null && vals[3] === null) return;
+
+              const tgl = vals[1] !== null ? String(vals[1]).trim().toUpperCase() : lastTgl;
+              const outlet = vals[2] !== null ? String(vals[2]).trim().toUpperCase() : lastOutlet;
+              const crew = vals[3] !== null ? String(vals[3]).trim() : lastCrew;
+              if (vals[1] !== null) lastTgl = tgl;
+              if (vals[2] !== null) lastOutlet = outlet;
+              if (vals[3] !== null) lastCrew = crew;
+
+              const ket = vals[5] !== null ? String(vals[5]).trim() : '';
+              let metode = vals[6] !== null ? String(vals[6]).trim().toUpperCase() : 'CASH';
+              if (metode === 'SHOPEE') metode = 'SHOPEEFOOD';
+
+              let selVal = 0;
+              if (typeof rawSelisih === 'number') {
+                selVal = Math.round(rawSelisih);
+              } else if (rawSelisih !== null) {
+                const cleaned = String(rawSelisih).replace(/[^\d\-]/g, '');
+                selVal = Number(cleaned) || 0;
+              }
+
+              let bulan = defaultBulan;
+              for (const m of MONTH_ORDER) {
+                if (tgl.includes(m)) { bulan = m; break; }
+              }
+
+              parsedRecords.push({
+                id: nextId++,
+                bulan,
+                minggu: currentWeek,
+                tgl: tgl || `01 ${bulan} 2026`,
+                outlet: outlet || 'UMUM',
+                crewstore: crew || 'Crewstore',
+                selisih: selVal,
+                keterangan: ket,
+                metode,
+                kategori: autoCategorize(ket)
+              });
+            });
+          });
+
+          if (parsedRecords.length === 0) {
+            showToast('Tidak ada baris data valid ditemukan di file tersebut', 'error');
+            return;
+          }
+
+          if (mode === 'APPEND') {
+            appState.data = [...appState.data, ...parsedRecords];
+          } else {
+            appState.data = parsedRecords;
+          }
+          saveStoredState();
+          populateFilterOptions();
+          applyFiltersAndRender();
+          closeSpreadsheetModal();
+          showToast(`Berhasil sinkronisasi ${parsedRecords.length} data dari ${file.name}`);
+        } catch (err) {
+          showToast('Gagal membaca file spreadsheet: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadExcelWorkbook() {
+      if (typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      const monthsWithData = MONTH_ORDER.filter(m => appState.data.some(r => r.bulan === m));
+      const sheets = monthsWithData.length > 0 ? monthsWithData : ['REKAP'];
+
+      sheets.forEach(m => {
+        const subset = monthsWithData.length > 0 ? appState.data.filter(r => r.bulan === m) : appState.data;
+        const aoa = [
+          ['REKAP SELISIH CREWSTORE'],
+          [`PERIODE ${m} 2026`],
+          [],
+          ['NO', 'TGL', 'OUTLET', 'CREWSTORE', 'SELISIH', 'KETERANGAN', 'METODE']
+        ];
+        subset.forEach((r, idx) => {
+          aoa.push([idx + 1, r.tgl, r.outlet, r.crewstore, r.selisih, r.keterangan, r.metode]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        XLSX.utils.book_append_sheet(wb, ws, m);
+      });
+      XLSX.writeFile(wb, 'REKAP_SELISIH_CREWSTORE_EXODRINKS.xlsx');
+      showToast('File Excel (.xlsx) berhasil diunduh');
+    }
+
+    function exportFilteredCSV() {
+      const headers = ['ID', 'BULAN', 'PERIODE', 'TANGGAL', 'OUTLET', 'CREWSTORE', 'SELISIH', 'KATEGORI', 'KETERANGAN', 'METODE'];
+      const lines = [headers.join(',')];
+      appState.filteredData.forEach(r => {
+        const row = [
+          r.id,
+          `"${(r.bulan || '').replace(/"/g, '""')}"`,
+          `"${(r.minggu || '').replace(/"/g, '""')}"`,
+          `"${(r.tgl || '').replace(/"/g, '""')}"`,
+          `"${(r.outlet || '').replace(/"/g, '""')}"`,
+          `"${(r.crewstore || '').replace(/"/g, '""')}"`,
+          r.selisih,
+          `"${(r.kategori || '').replace(/"/g, '""')}"`,
+          `"${(r.keterangan || '').replace(/"/g, '""')}"`,
+          `"${(r.metode || '').replace(/"/g, '""')}"`
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekap_selisih_crewstore_filtered.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diekspor');
+    }
+
+    function resetToDefaultData() {
+      appState.data = [...INITIAL_RECORDS];
+      saveStoredState();
+      populateFilterOptions();
+      applyFiltersAndRender();
+      closeSpreadsheetModal();
+      showToast('Data dikembalikan ke data bawaan terbaru (152 record)');
+    }
+
+    function bindFilterListeners() {
+      const bind = (id, key, isInput = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(isInput ? 'input' : 'change', e => {
+          appState.filters[key] = e.target.value;
+          appState.pagination.page = 1;
+          applyFiltersAndRender();
+        });
+      };
+      bind('filter-bulan', 'bulan');
+      bind('filter-tgl-mulai', 'tglMulai');
+      bind('filter-tgl-akhir', 'tglAkhir');
+      bind('filter-outlet', 'outlet');
+      bind('filter-metode', 'metode');
+      bind('filter-kategori', 'kategori');
+      bind('filter-search', 'search', true);
+    }
+
+    function ensureInitialRender() {
+      loadStoredState();
+      const tglMulai = document.getElementById('filter-tgl-mulai');
+      const tglAkhir = document.getElementById('filter-tgl-akhir');
+      if (tglMulai) tglMulai.value = '';
+      if (tglAkhir) tglAkhir.value = '';
+      appState.filters.tglMulai = '';
+      appState.filters.tglAkhir = '';
+      bindFilterListeners();
+      populateFilterOptions();
+      applyFiltersAndRender();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureInitialRender);
+    } else {
+      ensureInitialRender();
+    }
+  </script>
+</body>
+</html>
